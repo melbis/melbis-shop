@@ -83,6 +83,7 @@ Before the module, the engine checks everything that is written in the registry,
 | `json` | a list or an object; a scalar is refused | array |
 | `jsonl` | a stream of rows: a list of objects (see below) | array of rows |
 | `files` | the call's attachments, not a field (see below) | rows of the file table in `$mParam['files']` |
+| `tmp_files` | the call's files, not a field (see below) | `real_name`, `size` and `tmp` — the path to the temporary file — in `$mParam['tmp_files']` |
 
 **Days and hours** are brought to the form the database keeps them in, and "31 February" is rejected rather than sliding to the third of March. There is no need — and no reason — to check them in the module: the database is strict, and a word it cannot read ruins not the field but the whole answer.
 
@@ -90,7 +91,7 @@ Before the module, the engine checks everything that is written in the registry,
 
 The difference is not one of convenience but of possibility: a batch of five hundred rows typed by the assistant into the call parameters is hundreds of thousands of characters in its own message, whereas a file written by its script does not pass through it at all.
 
-**A list instead of a single value.** Any type except `json`, `jsonl`, and `files` takes the suffix `/json` — `int/json`, `str/json`, `datetime/json`. Such a field accepts both a single value and a list, and the module **always gets an array**, so the "one or many" fork never appears in the code:
+**A list instead of a single value.** Any type except `json`, `jsonl`, `files`, and `tmp_files` takes the suffix `/json` — `int/json`, `str/json`, `datetime/json`. Such a field accepts both a single value and a list, and the module **always gets an array**, so the "one or many" fork never appears in the code:
 
 ```php
 $list = implode(',', $mParam['store_id']);   // int/json: the elements are already weighed
@@ -101,6 +102,8 @@ Every element is weighed by the same type as a single value — which is why `in
 Multiplicity is a property of the registry row, not of the field as such: the same `price` may be `float/json` in a reading command (a range, a search) and `float` in a writing one, because a list cannot be written into a column.
 
 **Files.** A command that accepts attachments declares one parameter of type `files`. In the signature it shows up not as a field but as a mark on the command — files are attached to the call rather than passed in the parameters. The engine lays them out before the module, and the command reads ready-made rows from `$mParam['files']`; a required `files` with no attachments is refused, and attachments to a command without `files` are refused. A command that has accepted files names them in the response under the `files` key — that is how the engine knows the files have an owner; ownerless ones it clears away itself.
+
+**Call files.** A command that needs a file only while it works — to unpack an archive, to parse a document — declares one parameter of type `tmp_files`. The agent sends them in the `tmp_files` argument; `files` is refused to such a command, and the other way round. Nothing stays in the store: neither a row nor a file in `files/`. The module reads the file by the `tmp` path while the call goes on, PHP deletes it at the end of the request, and such files need not be named in the response.
 
 ## Inside a Command
 

@@ -157,6 +157,8 @@ An event can assign the dispatcher work with the rights of a particular user —
 
 So whatever the dispatcher must do only with other users' rights is simply not granted to it. For example, without a price change command of its own, the dispatcher changes prices only on assignment from a user who is allowed to, and only in that user's sections. How AI tool commands are granted — "[AI Tools](ai-tools.md)".
 
+**An assignment is the work from a note, not an employee's words.** A note "do what the employee asks" is not written: the dispatcher works on its own computer without confirmations, with its own rights together with the principal's, and such a note hands the employee both, and the files of that computer too. For a free request the employee has their own [AI assistant](ai-assistant.md).
+
 ## Installation
 
 ### 1. Computer

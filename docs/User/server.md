@@ -33,6 +33,10 @@ The **"Maintenance"** tab:
 * **"Status report"** — server diagnostics. It changes nothing and only writes
   information about the state of the store's services and the certificate's
   expiry date to the log.
+* **"Reboot server"** — rebooting the whole machine, for example when after a
+  package update the server reports `System restart required`. The store is
+  unavailable for a minute or two, the containers come up by themselves, and the
+  in-memory cache is empty afterwards. The program asks for confirmation.
 
 ## Console
 

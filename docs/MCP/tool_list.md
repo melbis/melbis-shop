@@ -48,9 +48,10 @@ With `unit`:
 |---|---|
 | `unit`, `path` | the address and the place in the tree |
 | `descr` | the tool's description in full |
-| `commands` | the commands: `name`, `may` — whether it is granted to this user or to the session's principal, `descr` — the description, `params` — the command's fields, `files` — whether it accepts attachments |
+| `commands` | the commands: `name`, `may` — whether it is granted to this user or to the session's principal, `descr` — the description, `params` — the command's fields, `files` — whether it accepts attachments, `tmp_files` — only on a command that accepts call files |
 | `params` | the fields: `name`, `type`, `required` — whether it is required, `default` — the default value, `descr` |
 | `files` | `null` if the command accepts no attachments; otherwise `required` and `descr` |
+| `tmp_files` | present only on a command that accepts call files: `required` and `descr` |
 
 ## Refusals
 

@@ -81,7 +81,7 @@ A stopped pool comes with the mark of error and the same JSON; the reason is in 
 | `pool or pool_source, not both…` | both are named |
 | `Step N is not an object…` | a step is not an object |
 | `Step N needs unit and command…` | a step has no `unit` or `command` |
-| `Step N carries files…` | a step has `files` or `files_source` |
+| `Step N carries files…` | a step has `files`, `tmp_files` or their `_source` |
 | `The name of step N carries a dot…` | there is a dot in `name` |
 | `Two steps are named […]…` | two steps with one name; case is not told apart |
 | `@<name>.<field> names a field the detail of that step does not have.` | the step's `detail` has no such field — in the `message` of the step on which the pool stopped |
