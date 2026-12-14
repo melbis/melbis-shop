@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.556 @ 2026-11-30
+ * @version 6.5.1.557 @ 2026-12-14
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -16,8 +16,11 @@
  * GoodsRemove   - Takes a goods out
  * GoodsSum      - The sum of the goods
  * GoodsDiscount - The discount of one goods
+ * GoodsOption   - The goods options at their defaults
  *
  * OptionSet     - Sets an order option
+ *
+ * OptionChanged - An option differs from what it was
  *
  **************************************************************************************************/
                           
@@ -224,24 +227,7 @@ function Normalize($mUserId, $mVersion)
         // Get options from registry
         $store_option_set = array_column(MELBIS()->SysOrderStoreOptionValues(), null, 'id');
         
-        $template_option = [];
-        foreach ( $store_option_set as $option )
-        {
-            $one = array_column($option['value'], null, 'use_default')[1] ?? [];
-            
-            $template_option[] = [
-                'option_id'         => $option['id'],
-                'option_skey'       => $option['skey'],
-                'option_kind_key'   => $option['kind_key'],
-                'option_name'       => $option['name'],
-                'option_pos'        => $option['pos'],
-                'value_id'          => $one['id'] ?? null,
-                'value_skey'        => $one['skey'] ?? '',
-                'value_name'        => $one['name'] ?? '',
-                'value_modify_sum'  => LOGIC_COMMON\Price($one['modify_sum'] ?? 0, $one['sum_curr_id'] ?? 0),
-                'notice'            => ''
-                ];
-        }
+        $template_option = GoodsOption();
                
         // Update store options
         foreach ( $mVersion['store'] as &$store )             
@@ -415,22 +401,27 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
     
     $before = array_column($mVersionBefore['option'], null, 'option_id');
     
-    // Asked where a value changed
+    // Asked where an option changed
     //-------------------------
     $option_right = MELBIS()->SysOrderOptionRight($mUserId);
     if ( $option_right !== true )
     {
+        // What the version never had stands at the shop default
+        $blank = Create();
+        $option_default = array_column($blank['option'], null, 'option_id');
+        $option_set = MELBIS()->SysOrderOptionValues();
+        $option_custom = array_column($option_set, 'custom_sum', 'id');
+
         foreach ( $mVersion['option'] as $option )
         {
-            // Unknown before, from the template
-            if ( !isset($before[$option['option_id']]) ) continue;
-            
-            $one = $before[$option['option_id']];
-            
-            if ( $option['value_id'] == ( $one['value_id'] ?? null ) 
-              && $option['value_name'] == ( $one['value_name'] ?? '' ) ) continue;
-            
-            if ( isset($option_right[$option['option_id']]) ) continue;
+            $option_id = $option['option_id'];
+            $one = $before[$option_id] ?? $option_default[$option_id] ?? [];
+            $custom_sum = $option_custom[$option_id] ?? 0;
+
+            $changed = OptionChanged($option, $one, $custom_sum);
+            if ( !$changed ) continue;
+
+            if ( isset($option_right[$option_id]) ) continue;
             
             $mVersion['result']['value'] = 'OPTION_RIGHT';
             $mVersion['result']['message'] = 'Error, no right to change option: '.$option['option_name'];
@@ -444,24 +435,27 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
     $store_right = MELBIS()->SysOrderStoreOptionRight($mUserId);
     if ( $store_right !== true )
     {
+        // New goods and new options stand at the shop defaults
+        $goods_option = GoodsOption();
+        $store_default = array_column($goods_option, null, 'option_id');
+        $store_option_set = MELBIS()->SysOrderStoreOptionValues();
+        $store_custom = array_column($store_option_set, 'custom_sum', 'id');
+
         $store_before = array_column($mVersionBefore['store'], 'store_option', 'store_id');
         foreach ( $mVersion['store'] as $item )
         {
-            // New goods bring shop values
-            if ( !isset($store_before[$item['store_id']]) ) continue;
-            
-            $one_set = array_column($store_before[$item['store_id']], null, 'option_id');
+            $was_set = $store_before[$item['store_id']] ?? [];
+            $one_set = array_column($was_set, null, 'option_id');
             foreach ( $item['store_option'] ?? [] as $option )
             {
-                // Unknown before, from the template
-                if ( !isset($one_set[$option['option_id']]) ) continue;
-                
-                $one = $one_set[$option['option_id']];
-                
-                if ( $option['value_id'] == ( $one['value_id'] ?? null ) 
-                  && $option['value_name'] == ( $one['value_name'] ?? '' ) ) continue;
-                
-                if ( isset($store_right[$option['option_id']]) ) continue;
+                $option_id = $option['option_id'];
+                $one = $one_set[$option_id] ?? $store_default[$option_id] ?? [];
+                $custom_sum = $store_custom[$option_id] ?? 0;
+
+                $changed = OptionChanged($option, $one, $custom_sum);
+                if ( !$changed ) continue;
+
+                if ( isset($store_right[$option_id]) ) continue;
                 
                 $mVersion['result']['value'] = 'STORE_OPTION_RIGHT';
                 $mVersion['result']['message'] = $item['store_name'].":\r\n".'Error, no right to change option: '.$option['option_name'];
@@ -518,7 +512,8 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
 function Before($mUserId, $mVersion)
 {
     if ( is_null($mUserId) ) return null;
-    if ( is_null($mVersion['order_id']) ) return null;
+    // A new order stands at the shop defaults
+    if ( is_null($mVersion['order_id']) ) return Create();
     
     return Load($mUserId, $mVersion['order_id']);
 }
@@ -739,24 +734,7 @@ function GoodsAdd($mVersion, $mStoreId, $mAmount = 1, $mPriceOut = 0)
         unset($store['price3_curr_id']);
         
         // Goods options from registry
-        $store['store_option'] = [];
-        foreach ( MELBIS()->SysOrderStoreOptionValues() as $option )
-        {
-            $one = array_column($option['value'], null, 'use_default')[1] ?? [];
-            
-            $store['store_option'][] = [
-                'option_id'         => $option['id'],
-                'option_skey'       => $option['skey'],
-                'option_name'       => $option['name'],
-                'option_kind_key'   => $option['kind_key'],
-                'option_pos'        => $option['pos'],
-                'value_id'          => $one['id'] ?? null,
-                'value_skey'        => $one['skey'] ?? '',
-                'value_name'        => $one['name'] ?? '',
-                'value_modify_sum'  => LOGIC_COMMON\Price($one['modify_sum'] ?? 0, $one['sum_curr_id'] ?? 0),
-                'notice'            => ''
-                ];
-        }
+        $store['store_option'] = GoodsOption();
         
         // Add goods
         $mVersion['store'][] = $store;                               
@@ -832,6 +810,41 @@ function GoodsDiscount($mKindKey, $mSum, $mStoreId)
 }
 
 
+/**
+ * Function GoodsOption
+ **/
+function GoodsOption()
+{
+    // Every goods option at its default value
+    $option = [];
+    foreach ( MELBIS()->SysOrderStoreOptionValues() as $row )
+    {
+        $value_set = array_column($row['value'], null, 'use_default');
+        $one = $value_set[1] ?? [];
+
+        // The shop currency
+        $sum = $one['modify_sum'] ?? 0;
+        $curr_id = $one['sum_curr_id'] ?? 0;
+        $price = LOGIC_COMMON\Price($sum, $curr_id);
+
+        $option[] = [
+            'option_id'         => $row['id'],
+            'option_skey'       => $row['skey'],
+            'option_name'       => $row['name'],
+            'option_kind_key'   => $row['kind_key'],
+            'option_pos'        => $row['pos'],
+            'value_id'          => $one['id'] ?? null,
+            'value_skey'        => $one['skey'] ?? '',
+            'value_name'        => $one['name'] ?? '',
+            'value_modify_sum'  => $price,
+            'notice'            => ''
+            ];
+    }
+
+    return $option;
+}
+
+
 // Options
 //==================================================================================================
 
@@ -873,6 +886,33 @@ function OptionSet($mVersion, $mOptionKey, $mValueKey, $mNotice = '', $mSaveNoti
     unset($option);
     
     return $mVersion;               
+}
+
+
+// ————— Private —————
+//==================================================================================================
+
+
+/**
+ * Function OptionChanged
+ **/
+function OptionChanged($mOption, $mWas, $mCustomSum)
+{
+    $was_id = $mWas['value_id'] ?? null;
+    if ( $mOption['value_id'] != $was_id ) return true;
+
+    $was_name = $mWas['value_name'] ?? '';
+    if ( $mOption['value_name'] != $was_name ) return true;
+
+    $was_notice = $mWas['notice'] ?? '';
+    if ( $mOption['notice'] != $was_notice ) return true;
+
+    // Only a typed sum, the rest follows the registry and the rate
+    if ( $mCustomSum == 0 ) return false;
+
+    $was_sum = $mWas['value_modify_sum'] ?? 0;
+
+    return $mOption['value_modify_sum'] != $was_sum;
 }
 
 ?>
