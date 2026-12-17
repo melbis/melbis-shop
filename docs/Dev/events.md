@@ -232,12 +232,115 @@ event is marked as done. To start reading from a certain time, use
 `SysUserEventLast` with `$mBeforeTime`: the number of the last event before that
 time is the cursor for `SysUserEventList`.
 
+The engine itself can also take events and call a module of your own on each —
+"[Event Handlers](#hooks)".
+
 The log grows with every event, and it is cleaned up by whoever does the
 handling — for example, a scheduled task deletes done events older than a week
 once a day. The cleanup does not disturb the Dispatcher's mark.
 
 The door signatures, the answer words (`ACCEPT`, `ABSENT`, `TAKEN`), the
 handling loop and the cleanup with examples are in the "[Event Log](sys.md#events)".
+
+## Event Handlers {#hooks}
+
+The handling can be left to the engine: it takes an event itself and calls a module on
+it — a separate run for every event. Which module goes with which event is declared by
+the root script `event.php`:
+
+```php
+// Melbis start
+require 'units/melbis.php';
+
+// Hooks: key, from state, to state, module, timeout, log
+MELBIS()->EventHook('kNewOrder', 'ALONE', 'WORK', 'http://localhost/?mod=melbis_event_order', 60, 'order');
+
+// Listen, at most 10 calls at once
+MELBIS()->EventListen(10);
+```
+
+| `EventHook` parameter | What it is |
+|---|---|
+| `$mKeyName` | the event key |
+| `$mFromState` | the state in which the event waits for a handler |
+| `$mToState` | the state the engine moves the event to when handing it to the module |
+| `$mUrl` | the address of the handler module |
+| `$mTimeout` | how many seconds to wait for the module's answer; 300 by default |
+| `$mLogName` | the log name without path and extension; `false` — no log |
+
+The "from" and "to" states do not coincide: otherwise the engine would find the same
+event again. The parser rejects such a hook with an error.
+
+**How the handling goes.** `EventListen` listens to the log until the end of the
+minute. Once a second it finds the oldest events of its keys in the `$mFromState`
+state, takes each one by changing the state to `$mToState` on condition of the old
+one, and calls the module. While the modules work, the listener takes the next events.
+When the minute is over, it waits for the calls it has started and exits, and the next
+run starts a new minute. Two listeners at once do not get in each other's way: an event
+is taken by one.
+
+The `EventListen` parameter is how many modules work at once, for all the hooks
+together; 10 by default. Without hooks `EventListen` exits at once. A listener with no
+events spends almost no processor: one query to the log a second.
+
+**Installation.** The standard installer puts `event.php` into the project root and
+adds a line to the system crontab:
+
+```
+* * * * * /usr/bin/docker exec -u www-data melbis_shop php /var/www/html/event.php > /dev/null 2>&1
+```
+
+If the server's crontab has no such line, it is added by hand. Direct browser access to
+`event.php` is blocked by the same `.htaccess` rule as for `cron.php`.
+
+**The handler module** is built like a scheduler [task module](cron.md), but calls
+`EventLocalOnly()` on its first line. The listener passes it `event_id` and `key_name`
+by POST. Through `index.php` they come as the second argument: the handler's manifest
+declares `get: serial, post: serial`, and the values are in `$mVars['post']`.
+
+```php
+namespace MELBIS_EVENT_ORDER;
+
+function Main($mVars)
+{
+    header('Content-Type: text/plain; charset=utf-8');
+    MELBIS()->EventLocalOnly();
+
+    // The event the listener has taken for this call
+    $post = $mVars['post'] ?? [];
+    $event_id = $post['event_id'] ?? 0;
+    $event = MELBIS()->SysUserEventLoad($event_id);
+    $data = $event['data'] ?? [];
+    $order_id = $data['order_id'] ?? 0;
+
+    // The work on the order
+
+    // The final state: an event left in WORK is a call that failed
+    MELBIS()->SysUserEventState($event_id, 'DONE');
+    echo "Order $order_id\r\n";
+
+    return '';
+}
+```
+
+The module gets the event already in the `$mToState` state. The final state is best
+set at the end of the work: then events stuck in the intermediate one are visible, and
+they can be returned to `$mFromState`.
+
+**Logs** — as for the [scheduler](cron.md), only in the `core/log/event/` folder. Every
+entry carries the event number in its run line: `| Event: 17`. A call that did not
+answer or returned a code outside `2xx` goes into the error log with the type
+`Event Error`, whether the hook has a log or not.
+
+**What to watch out for.**
+
+* **The order is not guaranteed.** The modules work at once, and events of one key
+  may finish in another order than they were written.
+* **Old events will be taken too.** A hook takes all the events of the key in
+  `$mFromState`, however old they are. If the old ones need no handling, they are given
+  another state before the hook is connected.
+* **A failed call is not repeated.** The event stays in `$mToState`, and the failure goes
+  into the error log.
 
 ## Event Cascade {#cascade}
 
@@ -366,6 +469,12 @@ by states by one module; the others read this event without changing its state.
 
 1. The task module writes the event.
 2. A line in `cron.php` sets when to call it.
+
+**Handling by a handler.**
+
+1. The handler module takes the event by its number and does the work.
+2. An `EventHook` line in `event.php` sets on which key and state to call it —
+   "[Event Handlers](#hooks)".
 
 **For the AI Dispatcher.**
 

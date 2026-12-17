@@ -47,6 +47,6 @@ The fields are as in [`shop_page`](shop_page.md); `post` is the fields the agent
 | `The field [<name>] of post takes a value or a list of values…` | a field of `post` holds an object or a list inside a list |
 | `cookies takes an object…`, `The cookie [<name>] cannot be sent…`, `headers takes an object…`, `The header [<name>] …` | the cookies or the headers were passed wrongly — as in [`shop_page`](shop_page.md) |
 | `ACCESS_DENIED…` and `The code of the debugger is read through engine_dev_config…` | `debug` without the right "Get configuration" |
-| `Cannot connect to …`, `HttpSendRequest failed, code …` | the site does not answer this computer |
+| `Cannot connect to …`, `HttpSendRequest to … failed, code …` | the site does not answer this computer |
 
 A refusal of the module itself — for example, `Access denied` from a function without the right to the module — comes as an ordinary answer in the text. The common refusals — "[Answers and Refusals](answers.md)".

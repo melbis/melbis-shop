@@ -52,7 +52,7 @@ With each request to an embedded module, the application sends a POST request wi
 
 `place` matches the key of the window's place in the "Placement" list everywhere except the panels: "Descriptions" has one place, `store_frame`, while the values panel sends `store_frame_value`; the order editor also has one place, `order_edit`, while each of its three panels sends a key of its own.
 
-In "Descriptions", the numbers of products and values are numbers of the main catalog, not of the rows of the Personal Workspace. The `order` field of the "Edit Order" window is JSON with the order's unsaved rows: the keys `new_orders_version`, `new_orders_client_field`, `new_orders_store`, `new_orders_store_option` and `new_orders_option`, each holding a list of rows with all their fields.
+In "Descriptions", the numbers of products and values are numbers of the main catalog, not of the rows of the Personal Workspace. The `order` field of the "Edit Order" window is JSON with the order's unsaved rows: the keys `version`, `client_field`, `store`, `store_option` and `option` — the order's `orders_*` tables without the prefix. Each key holds a list of rows with all the fields of that table. Field names come in lower case, values as strings, empty ones as `null`.
 
 Rows of options and fields with the "Do not display" flag come in `order` together with the rest, and `MELBIS_ORDER_UPDATE` writes into them the same way. The note of such an option is a place for the module's service data: the employee does not see it, and the order keeps it.
 
@@ -79,6 +79,12 @@ With the "User identification required" flag, `login`, `stamp` and `sign` are ad
 ```
 
 The AI assistant opens a module the same way — with the [`shop_module`](../MCP/shop_module.md) tool: it passes the window fields itself, and the MCP server adds the `login`, `stamp` and `sign` of the session's user.
+
+### Moving Between Modules
+
+A module opens another module of its panel with an ordinary link, a form or from a script, with any parameters and hash. The program recognizes the module by the page address and selects it in the list itself, without reloading the page. An address fits a module when the site and the path are the same and all the parameters from the module's address are present in the page address. Out of several fitting ones the module with the most such parameters is chosen.
+
+Going by a link is a GET: the new module gets the window context, `login`, `stamp` and `sign` with the window's next request. To get them at once, the module submits a form by the POST method with its own fields.
 
 ### The User's Language
 
@@ -228,6 +234,8 @@ The application understands three events:
 The `window.chrome.webview` object exists only in the application's browser. A module that is also opened in an ordinary browser checks for it before sending (an example is in the "Printing" section below).
 
 `MELBIS_ORDER_UPDATE` works while the order has not yet been saved. In other sections (products, customers), the web module writes changes directly to the database via the standard SQL parser methods when needed.
+
+The `data` of `MELBIS_ORDER_UPDATE` has the same keys as `order`, each with a list of rows. A row names the `id` of a row from `order` and the fields that change, with their new values; the other fields stay as they were. The event only changes rows that already exist: it cannot add or delete a row. An unknown key or field is rejected by the program with an error. For example, the note of an order option: `{"option": [{"id": "3", "notice": "…"}]}`.
 
 `MELBIS_ORDER_REFRESH` is needed by a module that has itself changed a saved order on the server: the "Orders" window shows its own copy of the order and will not reread it without a command. After the refresh the program sends the window's context to the module again, and the page loads anew. So the event is sent in answer to a manager's action, not when the page loads, otherwise the refresh goes round in circles. Which window the module is open in can be told by the `order` field: the order editing window always sends it, the "Orders" window never does.
 

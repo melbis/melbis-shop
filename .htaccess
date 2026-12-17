@@ -10,8 +10,8 @@ RewriteEngine on
 # Deny config
 RewriteRule ^config.json$ - [F]
 
-# Deny cron
-RewriteRule ^cron.php$ - [F]
+# Deny cron and events
+RewriteRule ^(cron|event)\.php$ - [F]
 
 # Deny engine data
 RewriteRule \.log$ - [F]

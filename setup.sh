@@ -267,6 +267,7 @@ mv /tmp/melbis-shop-master/units /var/melbis/www/
 mv /tmp/melbis-shop-master/.htaccess /var/melbis/www/
 mv /tmp/melbis-shop-master/index.php /var/melbis/www/
 mv /tmp/melbis-shop-master/cron.php /var/melbis/www/
+mv /tmp/melbis-shop-master/event.php /var/melbis/www/
 mv /tmp/melbis-shop-master/agent.php /var/melbis/www/
 mv /tmp/melbis-shop-master/admin.here /var/melbis/www/
 mv /tmp/melbis-shop-master/robots.txt /var/melbis/www/
@@ -350,9 +351,10 @@ docker exec melbis_proxy nginx -s reload
 EOF
 chmod +x /etc/letsencrypt/renewal-hooks/deploy/melbis.sh
 
-echo "Configuring melbis shop cron job..."
+echo "Configuring melbis shop cron and event jobs..."
 APP_CRON="* * * * * /usr/bin/docker exec -u www-data melbis_shop php /var/www/html/cron.php > /dev/null 2>&1"
-(crontab -l 2>/dev/null || true; echo "$APP_CRON") | crontab -
+APP_EVENT="* * * * * /usr/bin/docker exec -u www-data melbis_shop php /var/www/html/event.php > /dev/null 2>&1"
+(crontab -l 2>/dev/null || true; echo "$APP_CRON"; echo "$APP_EVENT") | crontab -
 
 echo "Configuring fail2ban..."
 wait_apt && apt-get install -y fail2ban

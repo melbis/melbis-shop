@@ -355,7 +355,7 @@ $allow = MELBIS()->SysWebKeyRight($user_id, 'FIN_ACCOUNT', 'read');   // true | 
 $allow = MELBIS()->SysWebKeyRight($user_id, '', 'read');              // true | array
 ```
 
-With a named object the door answers "yes" or "no". Without an object it returns the set of what is allowed: a map of `name => id`. And if the user is allowed **everything** — they are the owner or hold a super-right — `true` comes instead of the map.
+With a named object the door answers "yes" or "no". Without an object it returns the set of what is allowed: a map of `name => id`. A section, an info element and the three order doors have no name — the same id serves as the key. And if the user is allowed **everything** — they are the owner or hold a super-right — `true` comes instead of the map.
 
 Hence the rule: check for `=== true`, not for "truthiness". A non-empty array is truthy as well.
 
@@ -658,6 +658,8 @@ foreach ( $event_set as $event )
 | `TAKEN` | the event is already in another state: someone took it earlier |
 
 `TAKEN` happens only with `$mFromState`. Without it the door simply sets the state.
+
+For events that have a hook declared in `event.php`, the engine takes the event itself, and the module gets it already taken — "[Event Handlers](events.md#hooks)".
 
 **Pages.** `SysUserEventList` gives no more than `$mLimit` rows. The next page is read with `$mFromId` equal to the last `id` received. Pages go by number, not by time: each event has a number of its own, while one second can hold several events.
 

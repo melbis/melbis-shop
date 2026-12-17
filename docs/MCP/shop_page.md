@@ -93,7 +93,7 @@ Up to five places. `at` is the position of the match in the page's file in bytes
 | `headers takes an object…` | `headers` is not an object |
 | `The header [<name>] cannot be sent…` | the header's value is an object, a list or text with a line break; the name holds a colon or a space |
 | `The header [<name>] is the request's own…` | `headers` holds `Cookie`, `Host`, `Content-Type` or `Content-Length`: cookies go through `cookies`, the rest is set by the request itself |
-| `Cannot connect to …`, `HttpSendRequest failed, code …` | the site does not answer this computer |
+| `Cannot connect to …`, `HttpSendRequest to … failed, code …` | the site does not answer this computer |
 
 In the language your program runs in the captions may differ.
 

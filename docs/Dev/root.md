@@ -268,6 +268,16 @@ A run with the parameters `hello: world` and `how: 21` answers like this:
 How the agent creates and runs its own modules — "[The Storefront](../MCP/shop.md)" and
 "[shop_agent](../MCP/shop_agent.md)" in the MCP server description.
 
+## event.php
+
+If modules handle the store's events, one more root script lies next to them —
+`event.php`. It declares hooks with the `EventHook` method — which module to call on an
+event of which key and state — and listens to the log with an `EventListen` call.
+The system crontab runs it once a minute, like `cron.php`, and direct browser access is
+blocked by the same `.htaccess` rule.
+
+How hooks and the handler module are built — "[Event Handlers](events.md#hooks)".
+
 ## .htaccess
 
 The `.htaccess` file handles several tasks at once. The minimal set of rules that must be present in every project:
@@ -280,8 +290,8 @@ Options -Indexes
 # Block direct access to configuration
 RewriteRule ^config.json$ - [F]
 
-# Block direct access to cron
-RewriteRule ^cron.php$ - [F]
+# Block direct access to cron and events
+RewriteRule ^(cron|event)\.php$ - [F]
 
 # Block direct access to internal engine directories
 RewriteRule ^core/(cache|class|init|tmp|trick|log)/ - [F]

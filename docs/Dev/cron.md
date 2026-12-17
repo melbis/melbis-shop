@@ -59,7 +59,8 @@ has the following line added:
 and `cron.php` is located in the project root. The script runs as the same user
 as the storefront, `www-data`: its tasks are requests to the site itself, and they
 need no root rights. Direct browser access to it is blocked
-by an `.htaccess` rule (`RewriteRule ^cron.php$ - [F]`).
+by an `.htaccess` rule (`RewriteRule ^(cron|event)\.php$ - [F]`) — the same one that
+blocks `event.php`, the script of the [event handlers](events.md#hooks).
 
 The system crontab calls the script **every minute** and never changes
 again: the entire project schedule lives inside `cron.php`, and the actual work lives

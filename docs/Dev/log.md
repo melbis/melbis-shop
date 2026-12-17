@@ -15,11 +15,11 @@ an error description and stops script execution (see "Root Scripts").
 it is absent, the message is not recorded anywhere. When it exists, errors are appended to
 `core/log/melbis/front.log` with detailed context: URL, IP, User-Agent, POST data and session data.
 
-Scheduler tasks that did not respond or returned a code outside the `2xx` range are also written there with the type **`Cron Error`** — regardless of whether the task has its own log defined (see "Task Scheduler").
+Scheduler tasks that did not respond or returned a code outside the `2xx` range are also written there with the type **`Cron Error`** — regardless of whether the task has its own log defined (see "Task Scheduler"). Calls of event handlers get there the same way with the type **`Event Error`** (see "Event Tracking").
 
 All platform logs are collected in a single folder `core/log`: the `melbis` subfolder
-contains `front.log` (storefront errors) and `back.log` (back-office errors), and `cron` contains
-scheduler task logs. In a standard installation, Apache and Nginx logs are also mounted there, so the entire history of a single request can be read in one place.
+contains `front.log` (storefront errors) and `back.log` (back-office errors), `cron` contains
+scheduler task logs, and `event` contains the logs of event handlers. In a standard installation, Apache and Nginx logs are also mounted there, so the entire history of a single request can be read in one place.
 
 > **The folder is located inside the site root.** Access to it must be blocked by an
 > `.htaccess` rule — otherwise the logs, along with everything recorded in them, are accessible to

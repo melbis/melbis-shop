@@ -52,6 +52,38 @@ Here is how this looks, with product descriptions as the example.
 
 Any work follows the same path: reconciling stock with a supplier, closing orders by the store's rules, checking product cards before a section is opened, preparing advertising copy. The ready-made tools that ship with Melbis Shop — "Prices", "Product Import", "File Import", "Profiles", "Scheduler" — are built the same way and serve as samples for your own.
 
+## Code Next to the Data
+
+There is a well-known technique called code mode: the model does not call tools one
+by one but writes a short script that makes many calls in one turn and returns only
+the result to it. The model takes fewer turns, but only in this conversation: the
+script lives on the user's computer and is written anew next time.
+
+In Melbis this technique is the first step of the section "What Is Missing Gets Built":
+the assistant does one-off work with a script anyway. From there the approach goes
+where a script cannot reach.
+
+- **Many calls — one call.** The MCP server itself gathers work of one kind into one
+  call: a [chain of commands](MCP/tool_pool.md) of AI tools, where a step takes the
+  result of the step before it, or a [batch of database queries](MCP/engine_db.md) over
+  one connection.
+- **Data goes past the correspondence.** The rows of an import, long descriptions,
+  hundreds of steps a script writes into a file, and the call names the file instead of
+  the value. A bulky answer the server also puts as a file into the conversation
+  folder, and the model reads from it only what the decision needs.
+- **Recurring work becomes an AI tool.** Its code lives in the store, next to the
+  database, and works through the engine: with table locks and a right to every
+  command, and the engine checks the fields before the module runs. Work that a script
+  would take hundreds of network calls to do is one call of a command.
+- **A tool is written once — everyone uses it.** The assistant writes it together
+  with the owner on one computer, and from then on the command is called by any
+  employee it is granted to and by any agent — from any agent application, from a
+  computer or from a phone.
+
+A model turn stays where the answer changes the next step: that is a decision, not a
+formality. If the fork is mechanical — "an empty answer, skip the step" — it is a
+sign that the chain is due to become a tool command.
+
 ## A Small Tool Beats a Big Interface
 
 People are used to thinking that the richer the interface, the more the business can do. When you work through the assistant, the opposite is true: a dozen narrow tools made for your own tasks beat one universal screen.

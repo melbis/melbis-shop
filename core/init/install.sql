@@ -1,5 +1,5 @@
 /************************************************************************************************************
- * @version 6.5.1.557 @ 2026-12-14
+ * @version 6.5.1.558 @ 2026-12-17
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -223,7 +223,8 @@ CREATE TABLE {DBNICK}_user_event (
    for_groups	TEXT DEFAULT ('') NOT NULL,
    date_time	DATETIME DEFAULT '2000-01-01 00:00:00' NOT NULL,
    PRIMARY KEY (id),
-   KEY IDX1 (date_time)
+   KEY IDX1 (date_time),
+   KEY IDX2 (key_name, state)
 ) ENGINE = {ENGINE} DEFAULT CHARSET={CHARSET};
 
 /**
@@ -1709,7 +1710,8 @@ CREATE TABLE {DBNICK}_trans_origin (
    PRIMARY KEY (id),
    KEY IDX1 (trans_id),
    KEY IDX2 (item_id),
-   KEY IDX3 (item_code)   
+   KEY IDX3 (item_code),
+   KEY IDX4 (is_update)
 ) ENGINE = {ENGINE} DEFAULT CHARSET={CHARSET};
 
 
