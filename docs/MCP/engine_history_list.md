@@ -10,7 +10,7 @@ Gives out all the saved versions of a file, the newer ones first.
 
 | Parameter | Type | What it is |
 |---|---|---|
-| `path` | string | the path of the file: `units/melbis_cataloge.php`. The path of a deleted file will do too |
+| `path` | string | the path of the file: `units/melbis_cataloge.php` |
 
 ## The Answer
 

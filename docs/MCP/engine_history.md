@@ -21,9 +21,9 @@ In the language your program runs in the captions may differ.
 
 The MCP server takes these settings from the program on its own computer: for its saves they work the same way as for the saves from the program.
 
-## The History Is Tied to the Path
+## The History Follows the File
 
-The versions are kept by the path of the file. A rename and a move do not carry them over: the former versions are read by the old path, and at the new path the history starts anew. Deleting the file does not touch the history — the list of its versions is still read, and the body can be restored from it.
+The versions are kept by the path of the file. A rename and a move carry the history over to the new path — for a file, for a folder with all its content, for a module together with its folders in the template groups, and for a template group itself. Deleting a file or a folder deletes their history too: a body that may still be needed is taken before the deletion.
 
 The time of a version is kept to the second. The versions saved within one second go in the order they were saved: the newer ones first.
 
