@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -33,6 +33,7 @@ function Run($mUserId, $mVersion)
     $mVersion = LOGIC_ORDER\Verify($mUserId, $mVersion, $before);          
     if ( $mVersion['result']['value'] != 'OK' ) return $mVersion;      
                 
+
     // No goods      
     //---------
     if ( !isset($mVersion['store']) )
@@ -45,6 +46,7 @@ function Run($mUserId, $mVersion)
     // Get goods sum
     $goods_sum = LOGIC_ORDER\GoodsSum($mVersion);            
     
+
     // Calculate goods
     //----------------
     foreach ( $mVersion['store'] as &$mStore )
@@ -59,6 +61,7 @@ function Run($mUserId, $mVersion)
     }
     unset($mStore);        
     
+
     // Calculate total sum
     //--------------------
     $goods_sum = LOGIC_ORDER\GoodsSum($mVersion, 'out_price');

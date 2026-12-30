@@ -12,6 +12,7 @@ Changes data as a pool of steps: any queries, inserts, tree nodes, the sweep and
 |---|---|---|
 | [`pool`] | list of objects | the steps of the pool — see "[The Database](engine_db.md)" |
 | [`pool_source`] | string | a JSON file on this computer with the list of steps — an absolute path or a path from the store folder — instead of `pool` |
+| [`session`] | object | MySQL variables for the time of this call — "[The Time Limit](engine_db.md#session)" |
 
 Either `pool` or `pool_source` is needed, but not both.
 
@@ -121,6 +122,8 @@ A step that did not pass stops the pool. The answer comes with a mark of error a
 | `Unlock before this sweep: …` | a sweep while the pool holds tables |
 | `No dependent list for …` | the table has no dependents written down |
 | `Unknown step: …` | there is no such step |
+| `Query execution was interrupted, maximum statement execution time exceeded` | the reading lasted longer than the limit — "[The Time Limit](engine_db.md#session)" |
+| `Unknown system variable '…'`, `Incorrect argument type to variable '…'` | there is no such variable in MySQL, or the value in `session` is of the wrong type |
 | the text of the database's error | an error in the query |
 
 The refusals before the pool starts are the same as at [`engine_db_select`](engine_db_select.md).

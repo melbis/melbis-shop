@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -108,6 +108,7 @@ function GetGoods($mUserId, $mVars)
     $sort = preg_replace('/[^a-z_]/', '', $mVars['post']['sort']);      
     $sort .= ( $mVars['post']['order'] == 'asc' ) ? ' ASC' : ' DESC';
     
+
     // Conditions                          
     //-----------
     $cond = '';    
@@ -116,6 +117,7 @@ function GetGoods($mUserId, $mVars)
         $cond .= " AND ( s.id = :KEY_INT OR s.code_shop LIKE :KEY_LIKE OR s.name LIKE :KEY_LIKE ) "; 
     }            
                         
+
     // Get data, the price raw
     //------------------------
     $command = "SELECT s.id, 
@@ -138,6 +140,7 @@ function GetGoods($mUserId, $mVars)
         ];                  
     $data = MELBIS()->SqlSelectLimit(__LINE__, $command, $offset, $limit, $param);
     
+
     // Calc                   
     //-----
     $status = MELBIS()->SysKeyValues('STORE_STATUS_KEY');

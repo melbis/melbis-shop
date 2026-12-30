@@ -160,6 +160,7 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
     //-----------------------------
     ...
 
+
     // Order options, blocked pairs
     //-----------------------------
     ...
@@ -167,6 +168,23 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
 ```
 
 **A group heading** is a comment between functions with a line of `=` signs up to the 100th column, the width of the file's header, under it. In the tree the group becomes a folder: the functions that follow the heading are shown inside it, up to the next group or the end of the file.
+
+```php
+// Building SQL
+//==================================================================================================
+```
+
+A heading has a single line — under the text. No line is put above it, neither for a step nor for a group. This is not how a heading is written:
+
+```php
+//-----------------------------
+// Store options, blocked pairs
+//-----------------------------
+
+//==================================================================================================
+// Building SQL
+//==================================================================================================
+```
 
 The functions of a module and of a library are divided into two sections. A section is the same group heading, only the name stands between dashes; in the tree it looks like a dividing line.
 
@@ -194,7 +212,12 @@ Inside a section the functions are divided into groups by topic — when there a
 function Main($mVars)
 ```
 
-Before every heading — two empty lines, after a group heading — two as well, between a section and its first group — one.
+Empty lines around headings:
+
+- before a heading, of a step or of a group, — two;
+- before a step heading right after `{` — none;
+- after a group heading — two, between a section and its first group — one;
+- after a step heading — none, the code follows at once.
 
 A module's header lists its functions with a few words of explanation each. An empty line in the header separates the same groups as the headings in the code:
 

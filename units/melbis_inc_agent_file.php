@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -50,6 +50,7 @@
  * MaskWord    - The mask behind a path
  *
  * MakePaint   - The recipe onto the picture
+ * MakeFrame   - Cuts out the picture found
  * MakeMask    - The mask over the canvas
  * MakeInk     - The mask picture as ink
  * MakeLay     - One copy of the ink
@@ -417,6 +418,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
 {
     $elem_id = (int)$mElemId;
 
+
     // The person's own workspace
     //---------------------------
     if ( isset(FRAME[$mEntity]) )
@@ -453,6 +455,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
             ];
     }
 
+
     // The Description right of section
     //---------------------------------
     if ( $mEntity == 'store' )
@@ -484,6 +487,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
             ];
     }
 
+
     // The Description right on it
     //----------------------------
     if ( $mEntity == 'topic' )
@@ -512,6 +516,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
             'message' => 'The files of ['.$elem_id.'] are not yours'
             ];
     }
+
 
     // The right of the characteristic
     //--------------------------------
@@ -562,6 +567,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
             'message' => 'The files of ['.$elem_id.'] are not yours'
             ];
     }
+
 
     // The operation is the gate
     //--------------------------
@@ -935,6 +941,7 @@ function Make($mUserId, $mEntity, $mWas, $mProfile, $mShow, $mRealName = '')
     $paint = MakePaint($what, $disk, $mShow);
     if ( !$paint['result'] ) return $paint;
 
+
     // Laid by the engine formula
     //---------------------------
     $table = Home($mEntity);
@@ -955,6 +962,7 @@ function Make($mUserId, $mEntity, $mWas, $mProfile, $mShow, $mRealName = '')
     $ext = ( $mShow['type'] == 'jpeg' ) ? 'jpg' : $mShow['type'];
     $file_name = strtolower($table.'_'.$mUserId.'_'.$id).'.'.$ext;
 
+
     // File first, row second
     //-----------------------
     $laid = false;
@@ -971,8 +979,9 @@ function Make($mUserId, $mEntity, $mWas, $mProfile, $mShow, $mRealName = '')
             ];
     }
 
-    // The new file stands last, and may keep the group it already has
-    //----------------------------------------------------------------
+
+    // The new file stands last
+    //-------------------------
     $kind = ( $mShow['group_base'] ) ? $mWas['kind_key'] : $mShow['group'];
     $real_name = trim((string)$mRealName);
     if ( $real_name == '' )
@@ -1173,8 +1182,9 @@ function DiskWebp($mDisk)
     $bytes = @file_get_contents($mDisk);
     if ( $bytes === false ) return false;
 
-    // The first frame of an animation
-    //--------------------------------
+
+    // First frame of an animation
+    //----------------------------
     $chunks = WebpChunks($bytes);
     $canvas = null;
     $frames = [];
@@ -1194,6 +1204,7 @@ function DiskWebp($mDisk)
     $canvas_w = WebpNumber($canvas, 4) + 1;
     $canvas_h = WebpNumber($canvas, 7) + 1;
 
+
     // The frame as a still
     //---------------------
     $data = substr($body, 16);
@@ -1206,8 +1217,9 @@ function DiskWebp($mDisk)
     $frame = @imagecreatefromstring($still);
     if ( $frame === false ) return false;
 
-    // Laid where a browser shows it
-    //------------------------------
+
+    // Laid as the browser shows
+    //--------------------------
     $image = imagecreatetruecolor($canvas_w, $canvas_h);
     imagealphablending($image, false);
     imagesavealpha($image, true);
@@ -1341,9 +1353,11 @@ function MakePaint($mWhat, $mDisk, $mShow)
     $green = hexdec(substr($hex, 2, 2));
     $blue = hexdec(substr($hex, 4, 2));
 
-    // The frame the profile finds, before the picture is turned
-    //----------------------------------------------------------
+
+    // The frame the profile finds
+    //----------------------------
     if ( $mShow['frame_auto'] ) $source = MakeFrame($source, $red, $green, $blue, $mShow);
+
 
     // Mirror and turn, then fit
     //--------------------------
@@ -1355,8 +1369,9 @@ function MakePaint($mWhat, $mDisk, $mShow)
         $source = $turned;
     }
 
-    // The area itself, the size of the profile, or its megapixels in the shape of the area
-    //-------------------------------------------------------------------------------------
+
+    // The size of the canvas
+    //-----------------------
     $source_w = imagesx($source);
     $source_h = imagesy($source);
     if ( $mShow['size_base'] )
@@ -1395,8 +1410,9 @@ function MakePaint($mWhat, $mDisk, $mShow)
         $box_h = $source_h;
     }
 
-    // The canvas takes the shape of the area
-    //---------------------------------------
+
+    // Canvas in the area's shape
+    //---------------------------
     if ( $mShow['smart'] )
     {
         $by_w = $box_w / $source_w;
@@ -1405,8 +1421,9 @@ function MakePaint($mWhat, $mDisk, $mShow)
         if ( $by_w >= $by_h ) $box_w = (int)round($source_w * $by_h);
     }
 
-    // Fitted into the canvas, then two margins off the long side
-    //-----------------------------------------------------------
+
+    // Fitted, then two margins off
+    //-----------------------------
     $scale = max($source_w / $box_w, $source_h / $box_h);
     $fit_w = (int)round($source_w / $scale);
     $fit_h = (int)round($source_h / $scale);
@@ -1450,6 +1467,7 @@ function MakePaint($mWhat, $mDisk, $mShow)
     imagecopyresampled($canvas, $source, $x, $y, 0, 0, $fit_w, $fit_h, $source_w, $source_h);
     imagedestroy($source);
 
+
     // The effects GD can paint
     //-------------------------
     if ( $mShow['red'] != 0 || $mShow['green'] != 0 || $mShow['blue'] != 0 )
@@ -1468,6 +1486,7 @@ function MakePaint($mWhat, $mDisk, $mShow)
             ];
         imageconvolution($canvas, $matrix, 1, 0);
     }
+
 
     // The mask goes last
     //-------------------
@@ -1493,8 +1512,9 @@ function MakeFrame($mImage, $mRed, $mGreen, $mBlue, $mShow)
     $wide = imagesx($mImage);
     $high = imagesy($mImage);
 
-    // The edges are read off a smaller copy
-    //--------------------------------------
+
+    // Edges off a smaller copy
+    //-------------------------
     $scale = max($wide, $high) / FRAME_SIDE;
     if ( $scale < 1 ) $scale = 1;
     $scan_w = (int)round($wide / $scale);
@@ -1506,8 +1526,9 @@ function MakeFrame($mImage, $mRed, $mGreen, $mBlue, $mShow)
     imagefilledrectangle($scan, 0, 0, $scan_w - 1, $scan_h - 1, $back);
     imagecopyresampled($scan, $mImage, 0, 0, 0, 0, $scan_w, $scan_h, $wide, $high);
 
-    // A light tone and the background itself are no picture
-    //------------------------------------------------------
+
+    // The bounds of the picture
+    //--------------------------
     $level = $mShow['frame_range'];
     $left = $scan_w;
     $top = $scan_h;
@@ -1542,8 +1563,9 @@ function MakeFrame($mImage, $mRed, $mGreen, $mBlue, $mShow)
         $bottom = $scan_h - 1;
     }
 
-    // The indent stays inside the picture
-    //------------------------------------
+
+    // The indent inside the picture
+    //------------------------------
     $pad = (int)round(min($scan_w, $scan_h) * $mShow['frame_border'] / 100);
     $left = max(0, $left - $pad);
     $top = max(0, $top - $pad);
@@ -1556,8 +1578,9 @@ function MakeFrame($mImage, $mRed, $mGreen, $mBlue, $mShow)
     $cut_h = min($high - $at_y, (int)round(( $bottom + 1 ) * $scale) - $at_y);
     if ( $cut_w == $wide && $cut_h == $high ) return $mImage;
 
-    // The cut carries what the source had, alpha included
-    //----------------------------------------------------
+
+    // The cut keeps the alpha
+    //------------------------
     $cut = imagecreatetruecolor($cut_w, $cut_h);
     imagealphablending($cut, false);
     imagesavealpha($cut, true);
@@ -1573,14 +1596,15 @@ function MakeFrame($mImage, $mRed, $mGreen, $mBlue, $mShow)
  **/
 function MakeMask($mCanvas, $mCanvasW, $mCanvasH, $mShow)
 {
-    // The mask as ink with its own alpha
-    //-----------------------------------
+    // The mask as ink
+    //----------------
     $disk = __DIR__.'/../'.$mShow['mask_file'];
     $ink = MakeInk($disk);
     if ( $ink === false ) return;
 
-    // Turned first, as the canvas turns
-    //----------------------------------
+
+    // Turned as the canvas turns
+    //---------------------------
     if ( $mShow['mask_rotate'] != 0 )
     {
         $angle = -1 * $mShow['mask_rotate'];
@@ -1592,8 +1616,9 @@ function MakeMask($mCanvas, $mCanvasW, $mCanvasH, $mShow)
         imagesavealpha($ink, true);
     }
 
-    // Fitted into its frame of the picture, a zero side sets no limit
-    //----------------------------------------------------------------
+
+    // Fitted into its own frame
+    //--------------------------
     $ink_w = imagesx($ink);
     $ink_h = imagesy($ink);
     $scale = 0;
@@ -1617,8 +1642,9 @@ function MakeMask($mCanvas, $mCanvasW, $mCanvasH, $mShow)
         $ink_h = $fit_h;
     }
 
-    // The indent follows the shorter side
-    //------------------------------------
+
+    // Indent off the shorter side
+    //----------------------------
     $pad = (int)round(min($mCanvasW, $mCanvasH) * $mShow['mask_indent'] / 100);
     $solid = $mShow['mask_alpha'] / 255;
 

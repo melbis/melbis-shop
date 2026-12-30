@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -238,8 +238,9 @@ function MustSet($mParam, $mSet)
         $said[] = 'type';
     }
 
-    // A size, or the megapixels of a picture of its own shape - one kind at a time
-    //-----------------------------------------------------------------------------
+
+    // One kind of size
+    //-----------------
     $sized = ( isset($mParam['width']) || isset($mParam['height']) );
     if ( $sized && isset($mParam['resolution']) )
     {
@@ -261,6 +262,7 @@ function MustSet($mParam, $mSet)
     }
 
     if ( $sized ) $mSet['resolution'] = null;
+
 
     // Every number with its range
     //----------------------------
@@ -310,6 +312,7 @@ function MustSet($mParam, $mSet)
         $mSet['group'] = trim((string)$mParam['group']);
         $said[] = 'group';
     }
+
 
     // A mask word into path
     //----------------------
@@ -376,8 +379,9 @@ function MustSet($mParam, $mSet)
     // An empty mask_file takes off
     $mSet['mask_file'] = $mSet['mask_file'] ?? '';
 
-    // Without a size there is no profile
-    //-----------------------------------
+
+    // No profile without a size
+    //--------------------------
     $sides = ( isset($mSet['width']) && isset($mSet['height']) );
     if ( !$sides && !isset($mSet['resolution']) )
     {

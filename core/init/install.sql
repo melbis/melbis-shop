@@ -1,5 +1,5 @@
 /************************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -2687,7 +2687,8 @@ CREATE TABLE {DBNICK}_orders_client_field (
    value_kind_key CHAR(100) DEFAULT '' NOT NULL,
    value_txt 	   MEDIUMTEXT DEFAULT ('') NOT NULL,
    PRIMARY KEY (id),
-   KEY IDX1 (version_id)
+   KEY IDX1 (version_id),
+   KEY IDX2 (field_id)
 ) ENGINE = {ENGINE} DEFAULT CHARSET={CHARSET};
 
 

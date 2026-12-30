@@ -103,6 +103,9 @@ employee to put a value of their own: when the filter runs, the application asks
 for them in a separate window. The names are arbitrary, and one and the same
 name may be repeated in the query.
 
+A parameter without quotes accepts only numbers, one or several separated by commas:
+`:DAYS_AGO`. For text and dates, put the quotes in the query itself: `':CODE_SHOP'`.
+
 ## Value Lists
 
 Typing a numeric identifier by hand is inconvenient, so a parameter may offer a

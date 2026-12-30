@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -102,6 +102,7 @@ function Query($mUserId, $mPlace, $mSchema, $mParam, $mCards = true)
     $page = QUERY\PageLimit($mParam);
     if ( !$page['result'] ) return $page;
 
+
     // The query what, right where
     //----------------------------
     $allow = SYS\RightTable('topic', $mUserId, $mPlace);
@@ -114,6 +115,7 @@ function Query($mUserId, $mPlace, $mSchema, $mParam, $mCards = true)
                WHERE ".$said['where']."
                 ";
 
+
     // The block of both queries
     //--------------------------
     $from = $command;
@@ -123,6 +125,7 @@ function Query($mUserId, $mPlace, $mSchema, $mParam, $mCards = true)
 
     $limit = $page['limit'];
     $offset = $page['offset'];
+
 
     // One row of the page
     //--------------------

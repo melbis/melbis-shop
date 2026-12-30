@@ -396,3 +396,35 @@ $result = MELBIS()->SqlTableOptimize(__LINE__);
 ```
 
 This is a heavy, blocking operation — its place is in a nightly cron module, not in storefront code. Returns the DBMS report for each processed table.
+
+## 8. Connection Settings
+
+`SqlSession($mName, $mValue)` sets a MySQL variable for the current connection — the same as `SET SESSION`. It is used to limit the time of a heavy select or to lift a limit that gets in the way of a report. Other visitors, the application and the database server itself go on working with their own values.
+
+```php
+// Limit reading to 30 seconds
+$was = MELBIS()->SqlSession('max_execution_time', 30000);
+$rows = MELBIS()->SqlSelect(__LINE__, $command, $param);
+
+// Put the previous value back
+MELBIS()->SqlSession('max_execution_time', $was);
+```
+
+- **It is in force until the end of the page request** and for all the `Sql*` methods, including those in the modules that run afterwards. That is why the value is put back after your own select.
+- **It returns the previous value** set by this same method, or `null` if none was set. `null` as the second argument restores the database server's value.
+- **It does not turn to the database itself:** the value is sent right before the next query. If all the data was found in the cache, the connection will not be opened. For the same reason, an error in the name or in the value is reported by the next query.
+- **The value is passed as in MySQL**, with no conversion of units.
+
+| Variable | Unit | MySQL default | What it is for |
+|---|---|---|---|
+| `max_execution_time` | millisecond | `0` — no limit | to interrupt a long `SELECT`; has no effect on writing |
+| `lock_wait_timeout` | second | a year | how long to wait for a table occupied by another query |
+| `innodb_lock_wait_timeout` | second | 50 | how long to wait for an InnoDB row occupied by another transaction |
+| `group_concat_max_len` | byte | 1024 | the length of the `GROUP_CONCAT` result; MySQL cuts off the excess without an error |
+| `sort_buffer_size` | byte | 262144 | memory for sorting in a heavy report |
+
+**An interrupted select is a query error.** The module will not get an empty array: parsing of the page stops, as with any SQL error.
+
+**A refusal after waiting is retried by the engine.** If a query did not get its table or row in time, outside a transaction it is run up to five more times. So a `lock_wait_timeout` of 5 seconds gives up to 30 seconds of waiting in practice.
+
+**Do not change with this method** `autocommit` — transactions are managed by `SqlBegin` and `SqlCommit`; the connection encoding — the engine sets it; `time_zone` — `NOW()` will diverge from PHP time; `sql_mode` — it is set by the `MELBIS_DB_COMMAND` parameter of the [configuration](config.md), and `null` will restore the server's value, not the one from this parameter.

@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -26,6 +26,7 @@ function CmdAdd($mUserId, $mParam)
 {
     $profile = trim((string)( $mParam['profile'] ?? '' ));
 
+
     // One profile per pack
     //---------------------
     $show = [];
@@ -49,6 +50,7 @@ function CmdAdd($mUserId, $mParam)
                 ];
         }
     }
+
 
     // The right of each element
     //--------------------------
@@ -92,6 +94,7 @@ function CmdAdd($mUserId, $mParam)
     $names = array_keys($tables);
     $lock = SYS\TablesLock($names, $mUserId);
     if ( !$lock['result'] ) return $lock;
+
 
     // A second picture where asked
     //-----------------------------

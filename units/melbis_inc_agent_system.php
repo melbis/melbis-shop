@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -57,6 +57,7 @@ function RightTable($mKind, $mUserId, $mPlace = '')
         ];
     list( $tree, $satellite, $key, $oper, $of_place ) = $of_kind[$mKind];
 
+
     // One table a request
     //--------------------
     static $made = [];
@@ -64,8 +65,9 @@ function RightTable($mKind, $mUserId, $mPlace = '')
     $table = '{DBNICK}_tmp_allow_'.$mKind.'_'.$mark;
     if ( isset($made[$mUserId][$mKind][$mark]) ) return $table;
 
-    // A kind without flags asks the grant itself, a place asks any of its flags
-    //--------------------------------------------------------------------------
+
+    // Which flags make the right
+    //---------------------------
     $right = 'r.id IS NOT NULL';
     if ( count($of_place) > 0 )
     {

@@ -40,6 +40,29 @@ All work with data goes as a pool — a list of steps that the engine carries ou
 
 **A large pool** is built by a script on this computer and passed as the file `pool_source` instead of `pool`: an absolute path or a path from the store folder.
 
+## The Time Limit {#session}
+
+**Reading that lasts longer than 25 seconds is interrupted by the database,** and the step refuses. Without the limit an unfortunate query would go on working even when nobody is waiting for the answer any more, and on MyISAM tables it would hold up writing and, after it, the pages of the site.
+
+The parameter `session` sets MySQL variables for all the steps of one call:
+
+```json
+{"pool": [{"do": "select", "sql": "SELECT …"}],
+ "session": {"max_execution_time": 120000}}
+```
+
+* **Only what is being changed is passed.** The rest keeps its default values; the next call
+  starts with them again.
+* **`max_execution_time`** — the limit in milliseconds, from 1 to 300 000. It is worth making
+  the query lighter first, and raising the limit for reading that is heavy by design.
+* **The limit does not interrupt writing:** `UPDATE`, `DELETE` and `INSERT … SELECT` run to
+  the end.
+* **Any variable will do** that MySQL allows to be changed for a connection:
+  `group_concat_max_len`, `lock_wait_timeout` and others —
+  "[Connection Settings](../Dev/sql.md)".
+
+MelbisMCP waits for the server's answer for up to 300 seconds.
+
 ## The Names of Tables
 
 * **In the text of the query** a table is written as `{DBNICK}_store` or by its real name

@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -147,6 +147,7 @@ function CmdQuery($mUserId, $mParam)
 
     $param = $said['param'];
 
+
     // The keeper meets every order
     //-----------------------------
     $allow = MELBIS()->SysOrderRight($mUserId);
@@ -157,6 +158,7 @@ function CmdQuery($mUserId, $mParam)
             'message' => 'No order is yours to read'
             ];
     }
+
 
     // One granted value is enough
     //----------------------------
@@ -179,6 +181,7 @@ function CmdQuery($mUserId, $mParam)
                    ";
     }
 
+
     // The block of both queries
     //--------------------------
     $from = $command;
@@ -187,6 +190,7 @@ function CmdQuery($mUserId, $mParam)
 
     $limit = $page['limit'];
     $offset = $page['offset'];
+
 
     // One row of the page
     //--------------------

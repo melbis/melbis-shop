@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -35,6 +35,7 @@ function CmdAdd($mUserId, $mParam)
     $info_def = Defaults($mParam, 'info');
     $param_def = Defaults($mParam, 'param');
 
+
     // Weighs every section at once
     //-----------------------------
     $topics = [];
@@ -68,6 +69,7 @@ function CmdAdd($mUserId, $mParam)
                '{DBNICK}_store_param', '{DBNICK}_info_value'];
     $lock = SYS\TablesLock($tables, $mUserId);
     if ( !$lock['result'] ) return $lock;
+
 
     // The map ref to id
     //------------------
@@ -128,6 +130,7 @@ function CmdAdd($mUserId, $mParam)
         STORE\LinkTopic($topic_id, $list);
         $hung += count($list);
     }
+
 
     // A word against its values
     //--------------------------
@@ -196,6 +199,7 @@ function CmdAdd($mUserId, $mParam)
     {
         MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_store_info', $pack);
     }
+
 
     // The parameters go by id
     //------------------------

@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -230,6 +230,7 @@ function Save($mVars)
     $field_set = array_column(MELBIS()->SysFieldValues(), null, 'id');
     $option_set = array_column(MELBIS()->SysOrderOptionValues(), null, 'id');
     
+
     // Update fields     
     //--------------
     foreach ( $version['client'] as &$row )
@@ -242,6 +243,7 @@ function Save($mVars)
     }               
     unset($row);
         
+
     // Update options                      
     //---------------
     foreach ( $version['option'] as &$row )
@@ -261,6 +263,7 @@ function Save($mVars)
     // Save version
     MELBIS()->SessionSetValue('order', $version);                                          
 
+
     // Verify cart    
     //------------
     if ( empty($version['store']) )
@@ -270,6 +273,7 @@ function Save($mVars)
         
         return json_encode($data);    
     }   
+
 
     // Verify calculation
     //-------------------
@@ -284,6 +288,7 @@ function Save($mVars)
     // Create order                
     $result = LOGIC_ORDER_EDIT\Run(null, $version);
     
+
     // Error exists?
     //--------------
     if ( $result['value'] != 'OK' )

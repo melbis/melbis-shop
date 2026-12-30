@@ -1,9 +1,36 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
+ **************************************************************************************************
+ *
+ * Held            - The hold of this person
+ * Allowed         - The rows of this person
+ * Changed         - Marks the goods changed
+ *
+ * ValuePick       - The value a field names
+ * ValueWord       - A word into its value
+ * ValueList       - Brings the list in once
+ * ValueFind       - A word among the values
+ * ValueAdd        - Adds a value
+ *
+ * Drop            - Deletes goods with their rows
+ * SlaveAdd        - Adds a row to every goods
+ * SlaveUpdate     - Changes rows of the goods
+ * SlaveRemove     - Deletes rows of the goods
+ *
+ * Take            - Brings the goods found
+ * TakeValues      - The values of the lists
+ * TakeGoods       - The goods themselves
+ * TakeTopics      - Their sections
+ * TakeSets        - Their sets
+ * TakeInfos       - Their characteristics
+ * TakeFiles       - Their files
+ * TakeRows        - Copies rows under new ids
+ * TakeFileParents - Ties file copies to copies
+ *
  **************************************************************************************************/
 
 
@@ -199,6 +226,7 @@ function CmdClear($mUserId, $mParam)
             ];
     }
 
+
     // What changes would go
     //----------------------
     $param_user = [
@@ -223,8 +251,9 @@ function CmdClear($mUserId, $mParam)
             ];
     }
 
-    // The rows of the goods, then the goods
-    //--------------------------------------
+
+    // The goods and their rows
+    //-------------------------
     $only = '';
     if ( $scope == 'unchanged' ) $only = 'AND s.was_update = 0';
     $names = array_keys(SCHEMA);
@@ -254,8 +283,9 @@ function CmdClear($mUserId, $mParam)
 
     $message = $gone.' goods out of the personal workspace';
 
-    // The values of the lists, with their files
-    //------------------------------------------
+
+    // List values and their files
+    //----------------------------
     if ( $scope == 'all' )
     {
         $command = "DELETE FROM {DBNICK}_u_files_info_value
@@ -644,6 +674,7 @@ function CmdValueUpdate($mUserId, $mParam)
             ];
     }
 
+
     // The lists must be yours
     //------------------------
     $column = array_column($said['rows'], 'info_id');
@@ -658,6 +689,7 @@ function CmdValueUpdate($mUserId, $mParam)
                 ];
         }
     }
+
 
     // One word once a list
     //---------------------
@@ -682,6 +714,7 @@ function CmdValueUpdate($mUserId, $mParam)
                 ];
         }
     }
+
 
     // Marked as the window marks
     //---------------------------
@@ -1367,6 +1400,7 @@ function Take($mUserId, $mSaid)
     $held = Held($mUserId);
     if ( !$held['result'] ) return $held;
 
+
     // The search tells the page
     //--------------------------
     $page = $mSaid['message'];
@@ -1383,6 +1417,7 @@ function Take($mUserId, $mSaid)
             'detail'  => $detail
             ];
     }
+
 
     // Already in the workspace
     //-------------------------
@@ -1426,6 +1461,7 @@ function Take($mUserId, $mSaid)
             'detail'  => $detail
             ];
     }
+
 
     // The card, piece by piece
     //-------------------------
@@ -1477,6 +1513,7 @@ function TakeValues($mUserId, $mInfoIds)
         'user_id' => $mUserId
         ];
 
+
     // Untouched values follow the catalogue
     //--------------------------------------
     $command = "UPDATE {DBNICK}_u_info_value v
@@ -1494,6 +1531,7 @@ function TakeValues($mUserId, $mInfoIds)
                    AND iv.info_id IN ( $infos )";
     MELBIS()->SqlQuery(__LINE__, $command, $param_user);
 
+
     // Their files come anew
     //----------------------
     $command = "DELETE f
@@ -1507,6 +1545,7 @@ function TakeValues($mUserId, $mInfoIds)
                    AND v.was_update = 0
                    AND iv.info_id IN ( $infos )";
     MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+
 
     // Values the workspace lacks
     //---------------------------
@@ -1525,6 +1564,7 @@ function TakeValues($mUserId, $mInfoIds)
     $from = $command;
 
     TakeRows('u_info_value', $insert, $from, $param_user);
+
 
     // The files of untouched values
     //------------------------------

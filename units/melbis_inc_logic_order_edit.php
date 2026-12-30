@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -59,6 +59,7 @@ function Run($mUserId, $mVersion)
         }                
     }             
 
+
     // Version   
     //--------
     $version = [];
@@ -70,6 +71,7 @@ function Run($mUserId, $mVersion)
     $version['total_sum'] = $mVersion['total_sum'];      
     MELBIS()->SqlInsert(__LINE__, '{DBNICK}_orders_version', $version);                     
     
+
     // Client 
     //-------
     $command = "SELECT * 
@@ -153,6 +155,7 @@ function Run($mUserId, $mVersion)
         MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_orders_client_field', $rows);
     }
 
+
     // Store
     //------   
     if ( is_array($mVersion['store']) )
@@ -196,6 +199,7 @@ function Run($mUserId, $mVersion)
         MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_orders_store_option', $options);
     }
     
+
     // Options
     //--------  
     if ( is_array($mVersion['option']) )

@@ -12,6 +12,7 @@ Reads data as a pool of steps: selects and the map of the tables' dependencies. 
 |---|---|---|
 | [`pool`] | list of objects | the steps of the pool — see "[The Database](engine_db.md)" |
 | [`pool_source`] | string | a JSON file on this computer with the list of steps — an absolute path or a path from the store folder — instead of `pool` |
+| [`session`] | object | MySQL variables for the time of this call — "[The Time Limit](engine_db.md#session)" |
 
 Either `pool` or `pool_source` is needed, but not both.
 
@@ -82,6 +83,8 @@ A step that did not pass stops the pool. The answer comes with a mark of error a
 | `Too many rows: …. Narrow the query, or repeat this step with "big": true` | more than 5000 rows without `big` |
 | `Unknown table: …` | a table that does not exist is named in `table` |
 | `The id of this step takes a whole number, and […] is not one` | `ids` holds something other than a whole number |
+| `Query execution was interrupted, maximum statement execution time exceeded` | the query lasted longer than the limit — "[The Time Limit](engine_db.md#session)" |
+| `Unknown system variable '…'`, `Incorrect argument type to variable '…'` | there is no such variable in MySQL, or the value in `session` is of the wrong type |
 | the text of the database's error | an error in the query |
 
 Refusals before the pool starts:
@@ -94,5 +97,8 @@ Refusals before the pool starts:
 | `… is not utf-8 text - save it in utf-8.` | the file of the pool is not in UTF-8, or holds a zero byte |
 | `… is not whole json: it breaks at byte …` | the file of the pool is cut off or spoiled |
 | `… holds no list of steps…` | the file holds no list of steps |
+| `max_execution_time takes 1 to 300000 milliseconds` | the time limit in `session` is zero, over 300 000 or not a number |
+| `session takes an object of MySQL variables: …` | `session` is not an object |
+| `Wrong session variable name` | the name of the variable holds something other than letters, digits and `_` |
 
 The common refusals — "[Answers and Refusals](answers.md)".

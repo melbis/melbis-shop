@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -55,8 +55,9 @@ function Create()
         'order_date_time'     => $now 
         ];
 
+
     // Client - the registry answers
-    //-------
+    //------------------------------
     $version['client'] = [];
     foreach ( MELBIS()->SysFieldValues() as $field )
     {
@@ -83,12 +84,14 @@ function Create()
             ];
     }
 
+
     // Goods 
     //------
     $version['store'] = [];  
     
+
     // Option, what the shop offers
-    //-------
+    //-----------------------------
     $version['option'] = [];
     foreach ( MELBIS()->SysOrderOptionValues() as $option )
     {
@@ -127,6 +130,7 @@ function Normalize($mUserId, $mVersion)
     // Create base template    
     $template = Create();
                    
+
     // Client fields    
     //--------------
     $field_set = array_column(MELBIS()->SysFieldValues(), null, 'id');
@@ -168,6 +172,7 @@ function Normalize($mUserId, $mVersion)
     unset($temp);                 
     $mVersion['client'] = $template['client'];
     
+
     // Order options   
     //--------------         
     $option_set = array_column(MELBIS()->SysOrderOptionValues(), null, 'id');
@@ -292,7 +297,7 @@ function Normalize($mUserId, $mVersion)
 function Verify($mUserId, $mVersion, $mVersionBefore)
 { 
     // Store options, blocked pairs
-    //--------------------   
+    //-----------------------------
     $store_block = MELBIS()->SysOrderStoreOptionBlocks();
     foreach ( $mVersion['store'] as $item )
     {                                                
@@ -320,7 +325,7 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
          
     
     // Order options, blocked pairs
-    //--------------------         
+    //-----------------------------
     $chosen = [];
     foreach ( $mVersion['option'] as $hash )
     {    
@@ -341,7 +346,7 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
        
          
     // Kept for an order created
-    //-------------------------
+    //--------------------------
     if ( is_null($mVersion['order_id']) )
     {
         $after = [];
@@ -386,8 +391,9 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
         }
     }
     
+
     // The rest is the person
-    //-------------------------
+    //-----------------------
     if ( is_null($mVersionBefore) ) return $mVersion;
     
     // Load gave nothing back
@@ -401,8 +407,9 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
     
     $before = array_column($mVersionBefore['option'], null, 'option_id');
     
+
     // Asked where an option changed
-    //-------------------------
+    //------------------------------
     $option_right = MELBIS()->SysOrderOptionRight($mUserId);
     if ( $option_right !== true )
     {
@@ -430,6 +437,7 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
         }
     }
     
+
     // The same right, on goods
     //-------------------------
     $store_right = MELBIS()->SysOrderStoreOptionRight($mUserId);
@@ -465,6 +473,7 @@ function Verify($mUserId, $mVersion, $mVersionBefore)
         }
     }
     
+
     // User order options limit  
     //-------------------------
     // Read live, never cached
@@ -546,6 +555,7 @@ function Load($mUserId, $mOrderId)
     $version_id = $version['id']; 
     unset($version['id']);    
                   
+
     // Get Client 
     //-----------
     $version['client'] = [];
@@ -565,6 +575,7 @@ function Load($mUserId, $mOrderId)
         $version['client'][] = $field;        
     }      
     
+
     // Get goods options
     //------------------
     $command = "SELECT *
@@ -585,6 +596,7 @@ function Load($mUserId, $mOrderId)
         unset($option['order_store_id']);
         $store_options[$store_id][] = $option;
     }
+
 
     // Get Goods
     //----------
@@ -607,6 +619,7 @@ function Load($mUserId, $mOrderId)
         $version['store'][] = $store;
     }
     
+
     // Get Options  
     //------------
     $version['option'] = [];

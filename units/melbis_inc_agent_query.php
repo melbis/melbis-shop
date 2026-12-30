@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -341,6 +341,7 @@ function SqlNode($mSchema, $mTable, $mAlias, $mNode, &$mState)
             ];
     }
 
+
     // A list is an AND
     //-----------------
     if ( isset($mNode[0]) )
@@ -401,6 +402,7 @@ function SqlNode($mSchema, $mTable, $mAlias, $mNode, &$mState)
             ];
     }
 
+
     // What is left is table
     //----------------------
     $table = array_key_first($mNode);
@@ -422,6 +424,7 @@ function SqlNode($mSchema, $mTable, $mAlias, $mNode, &$mState)
             ];
     }
 
+
     // The schema says what meets
     //---------------------------
     $tie = Tie($mSchema, $table);
@@ -439,6 +442,7 @@ function SqlNode($mSchema, $mTable, $mAlias, $mNode, &$mState)
 
     $part = SqlNode($mSchema, $table, $alias, $mNode[$table], $mState);
     if ( !$part['result'] ) return $part;
+
 
     // An EXISTS, never a join
     //------------------------

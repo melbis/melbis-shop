@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -244,10 +244,12 @@ function Remove($mUserId, $mTable, $mIds, $mParam = [])
 {
     $list = implode(',', $mIds);
 
+
     // Counted while the rows stand
     //-----------------------------
     $depend = SYS\DependCount($mTable, $mIds);
     $relate = SYS\RelateCount($mTable, $mIds);
+
 
     // Without apply only the forecast
     //--------------------------------
@@ -262,8 +264,9 @@ function Remove($mUserId, $mTable, $mIds, $mParam = [])
     $hold = Hold($mUserId, $mTable);
     if ( !$hold['result'] ) return $hold;
 
-    // A working row is one person's
-    //------------------------------
+
+    // One person's working row
+    //-------------------------
     $mine = '';
     if ( str_starts_with($mTable, 'u_') ) $mine = 'AND user_id = '.(int)$mUserId;
 
@@ -279,6 +282,7 @@ function Remove($mUserId, $mTable, $mIds, $mParam = [])
 
     $message = $gone.' row(s) of '.$mTable.' gone';
     $message .= SYS\DependSaid(SYS\DependSweep($mTable));
+
 
     // The relation flag clears them
     //------------------------------
@@ -310,8 +314,9 @@ function Pos($mUserId, $mTable, $mScope, $mParam)
     $type = strtoupper(trim((string)$mParam['type']));
     $data = $mParam['data'] ?? [];
 
-    // A working list is one person's
-    //-------------------------------
+
+    // One person's working list
+    //--------------------------
     $scope = $mScope;
     if ( str_starts_with($mTable, 'u_') ) $scope['user_id'] = $mUserId;
 
@@ -403,6 +408,7 @@ function Pos($mUserId, $mTable, $mScope, $mParam)
         return PosWrite($mUserId, $mTable, $scope, $front, count($front).' row(s) to the front');
     }
 
+
     // Weighed before any writing
     //---------------------------
     $named = [];
@@ -431,6 +437,7 @@ function Pos($mUserId, $mTable, $mScope, $mParam)
 
         $named[] = [$id, (int)$inc];
     }
+
 
     // One after another, in turn
     //---------------------------
@@ -656,10 +663,12 @@ function TreeRemove($mUserId, $mTable, $mIds, $mParam = [], $mScope = [])
         }
     }
 
+
     // Counted while the rows stand
     //-----------------------------
     $depend = SYS\DependCount($mTable, $branch);
     $relate = SYS\RelateCount($mTable, $branch);
+
 
     // Without apply only the forecast
     //--------------------------------
@@ -675,6 +684,7 @@ function TreeRemove($mUserId, $mTable, $mIds, $mParam = [], $mScope = [])
     $lock = SYS\TablesLock($tables, $mUserId);
     if ( !$lock['result'] ) return $lock;
 
+
     // One node a door
     //----------------
     foreach ( $mIds as $id )
@@ -686,6 +696,7 @@ function TreeRemove($mUserId, $mTable, $mIds, $mParam = [], $mScope = [])
 
     $message = count($branch).' row(s) of '.$mTable.' gone with their branches';
     $message .= SYS\DependSaid(SYS\DependSweep($mTable));
+
 
     // The relation flag clears them
     //------------------------------

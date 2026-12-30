@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.559 @ 2026-12-19
+ * @version 6.5.1.560 @ 2026-12-30
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -72,11 +72,12 @@ if ( !function_exists('MELBIS_autoload') )
  * Function MELBIS
  * Connect to DB and create Parser pointer
  **/    
-function MELBIS() 
+function MELBIS($mCreate = true) 
 {
-    static $parser = false;
+    static $parser = null;
     
-    if ( !$parser ) 
+    // Create on first call
+    if ( !$parser && $mCreate ) 
     {                 
         // Database
         $db = new Melbis\MelbisShop\MySql('MELBIS_halt');
@@ -95,14 +96,11 @@ function MELBIS()
  **/    
 function MELBIS_halt($mType, $mFile, $mError, $mInfo = '') 
 {
-    static $calls = 0;
-    
     // Vars
-    $calls++;
     $config_exist = defined('MELBIS_TIME_ZONE');                    
 
-    // Stop the parser once: a repeat may try to build it anew
-    if ( $calls == 1 && function_exists('MELBIS') ) MELBIS()->Stop();
+    // Stop the existing parser
+    MELBIS(false)?->Stop();
     
     // Datetime                          
     $time_zone = $config_exist ? MELBIS_TIME_ZONE : 'UTC';    
@@ -115,7 +113,11 @@ function MELBIS_halt($mType, $mFile, $mError, $mInfo = '')
         if ( !is_dir($log_path) ) @mkdir($log_path, 0775, true);
         $log_file = $log_path.'/front.log';
         
-        $url = $_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];    
+        // Empty for console
+        $host = $_SERVER['HTTP_HOST'] ?? '';
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        $url = $host.$uri;
+
         $ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['HTTP_X_REAL_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '';
         $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
         $refer = $_SERVER['HTTP_REFERER'] ?? '';
