@@ -49,7 +49,7 @@ function Main($mVars)
                   FROM {DBNICK}_topic
                  WHERE skey = 'SHOP'
                ";
-    $root = MELBIS()->SqlSelectFlat(__LINE__, $command);
+    $root = MELBIS()->SqlSelectFlat($command);
 
     // Get the menu sections with a library function
     $menu = PAGE_MENU\Menu($root['id'], $root['tlevel']);
@@ -159,16 +159,16 @@ $tpl = MELBIS()->TplCreate();
 **2. Retrieve data from the database** using `MELBIS()->Sql*` methods:
 ```php
 // Return a flat array of a single record
-$topic = MELBIS()->SqlSelectFlat(__LINE__, $command, $params);
+$topic = MELBIS()->SqlSelectFlat($command, $params);
 
 // Return an array of records
-$menu = MELBIS()->SqlSelect(__LINE__, $command, $params);
+$menu = MELBIS()->SqlSelect($command, $params);
 
 // Return an array indexed by key
-$image = MELBIS()->SqlSelectEnumFlat(__LINE__, $command, 'id', $id, $params);
+$image = MELBIS()->SqlSelectEnumFlat($command, 'id', $id, $params);
 
 // Return a page of records and the total row count
-$goods = MELBIS()->SqlSelectLimit(__LINE__, $command, $offset, $limit, $params);
+$goods = MELBIS()->SqlSelectLimit($command, $offset, $limit, $params);
 ```
 
 Pagination, data writing, transactions, and table locking are described in the "Working with the Database" section.

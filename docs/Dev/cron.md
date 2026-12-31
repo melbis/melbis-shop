@@ -75,8 +75,8 @@ in modules. There is no need to touch the crontab on the server.
 require 'units/melbis.php';
 
 // Tasks
-MELBIS()->CronAdd('*/5 * * * *', 'http://localhost/?mod=melbis_cron_price', 240, 'price');
-MELBIS()->CronAdd('0 3 * * *',   'http://localhost/?mod=melbis_cron_clearing', 600);
+MELBIS()->CronAdd('5 */5 * * * *', 'http://localhost/?mod=melbis_cron_price', 240, 'price');
+MELBIS()->CronAdd('0 3 * * *',     'http://localhost/?mod=melbis_cron_clearing', 600);
 
 // Run
 MELBIS()->CronRun();
@@ -103,9 +103,9 @@ cron goes to `localhost`, and from outside that header means nothing. There is
 nothing to declare and nothing to check in the task's module.
 
 **`CronRun()`** compares schedules against the current minute and launches the matching
-tasks. If there are multiple tasks, they are sent **in parallel** and `CronRun` waits for
-all of them to finish — meaning a slow task does not delay the start of the others, but
-does delay the completion of `cron.php` itself.
+tasks: each at its own second, or at once if no second is given. The tasks run
+**in parallel**, and `CronRun` waits for all of them to finish — meaning a slow task does
+not delay the start of the others, but does delay the completion of `cron.php` itself.
 
 Time is compared in the project's timezone (`MELBIS_TIME_ZONE`), not the server's timezone.
 
@@ -123,7 +123,8 @@ Five fields separated by spaces:
  * * * * *
 ```
 
-Each field accepts:
+A sixth field can be placed before them — the [launch second](#second). Each of the five
+fields accepts:
 
 | Expression | Meaning |
 |---|---|
@@ -156,7 +157,29 @@ Examples:
 0 9-18 * * 1-5   every hour from 9 to 18 on weekdays
 0 4 1 * *        on the 1st of every month at 04:00
 0 2 */7 * *      on the 1st, 8th, 15th, 22nd, and 29th at 02:00
+10 */5 * * * *   every 5 minutes, at the 10th second
 ```
+
+### Launch second {#second}
+
+If there are six fields, the first one is the second within the minute: a single number from
+0 to 59, without lists, ranges, or steps. A schedule of five fields is launched at the start
+of the minute.
+
+```php
+MELBIS()->CronAdd('5 * * * * *',    'http://localhost/?mod=melbis_cron_email');
+MELBIS()->CronAdd('10 * * * * *',   'http://localhost/?mod=melbis_cron_notify');
+MELBIS()->CronAdd('15 */5 * * * *', 'http://localhost/?mod=melbis_cron_price', 240, 'price');
+```
+
+The second is needed so that the tasks of one minute do not start all at once. Launched
+together, they share the processor and wait for each other, and the time in the log comes out
+several times longer for each of them than its own work. `cron.php` and `event.php` themselves
+also start at the beginning of the minute, so it is convenient to spread light every-minute
+tasks from the 5th second on.
+
+`cron.php` runs until the last assigned second and waits for that task's answer. If it is late
+for a task's second, the task is launched at once.
 
 ### Differences from system cron
 
@@ -169,7 +192,8 @@ Examples:
   expression.
 - **A zero step is ignored.** An expression with `*/0` will simply never match, rather than
   stopping the scheduler.
-- An expression that does not have five fields, a value outside the field's range, or non-numeric
+- **There is a launch second.** It is set by the optional first field of six.
+- An expression that does not have five or six fields, a value outside the field's range, or non-numeric
   garbage makes the schedule non-matching — the task silently does not execute. The schedule
   must be verified manually; the engine will not report an error.
 
@@ -262,7 +286,9 @@ is discarded: the argument sets only the filename inside `core/log/cron/`. Tasks
 can write to a shared log or each to its own — it is enough to pass the same name or different ones.
 
 The log records a line with the start time, address, response code, and execution time,
-followed by all output from the module.
+followed by all output from the module. The entry appears as soon as the task has answered.
+The execution time is the whole request from sending to answer, including the start of the
+engine and waiting for the processor, not only the work of the module.
 
 **The platform does not clean logs.** Size is unlimited, old entries are not
 deleted: whoever enabled the log is responsible for maintaining it. In a standard installation,

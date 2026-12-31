@@ -56,8 +56,6 @@ The row loses nothing in the process: a supplier holds `group_id` inside it, a w
 
 **Addressing is twofold, and the boundary follows the meaning.** A symbolic name addresses what the code refers to: an operation's command, a module's `skey`, a setting's key. An identifier addresses what a person created in the store: a user, a brand, a section, an option value. Such rows may have no symbolic name at all, and that is normal.
 
-**Neither the doors nor the utilities take `$mLine`.** Their query is their own, and the module's line has nothing to do with it. In refusals and in the log, the method's name stands in place of the line number.
-
 ## 2. What Is Cached and What Is Read Live
 
 There is one rule: **a door reads through the static cache, a utility caches nothing.** Directories, users, rights — all of these are doors, and all of them go through the cache.
@@ -270,7 +268,7 @@ $advert = MELBIS()->SysTableSkey('advert');
 $param_ban = [
     'advert_id' => $advert['NEWYEAR']
     ];
-$store = MELBIS()->SqlSelect(__LINE__, $command, $param_ban);
+$store = MELBIS()->SqlSelect($command, $param_ban);
 ```
 
 The table name is written **without the prefix**, as everything is in this section: the door substitutes the nickname itself. An unknown table stops execution. Rows with an empty `skey` do not get into the map — it is addressed by exactly that. The query is read through the static cache, so a repeat call never goes to the database.
@@ -461,7 +459,7 @@ $command = "SELECT id, name, tlevel, seo_psu
              WHERE no_visible = 0
           ORDER BY absindex
            ";
-$topic_set = MELBIS()->SqlSelectStatic(__LINE__, $command);
+$topic_set = MELBIS()->SqlSelectStatic($command);
 ```
 
 A branch comes from that same order: a node and everything below it lie by `absindex` in **one continuous stretch** — from the node's number up to the first following node whose `tlevel` is no deeper. So "a section with all its subsections" is selected by a condition in the query, without a traversal in PHP.
@@ -516,7 +514,7 @@ In the user's working tables, with the `u_` prefix, an identifier repeats from o
 | `SysPosOrder($mTable, $mIdSet, $mScope = [])` | puts the named rows first, in the given order | the number of rows rewritten |
 
 ```php
-$taken = MELBIS()->SqlTableLock(__LINE__, '{DBNICK}_tax_rate');
+$taken = MELBIS()->SqlTableLock('{DBNICK}_tax_rate');
 if ( $taken )
 {
     $scope_rate = [
@@ -524,7 +522,7 @@ if ( $taken )
         ];
     MELBIS()->SysPosOrder('tax_rate', [$third_id, $first_id], $scope_rate);
 
-    MELBIS()->SqlTableUnlock(__LINE__, '{DBNICK}_tax_rate');
+    MELBIS()->SqlTableUnlock('{DBNICK}_tax_rate');
 }
 ```
 

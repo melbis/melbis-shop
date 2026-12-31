@@ -203,7 +203,7 @@ function GetCataloge($mUserId, $mVars)
               GROUP BY t.id
               ORDER BY $sort";
 
-    $data = MELBIS()->SqlSelectLimit(__LINE__, $command, $offset, $limit);
+    $data = MELBIS()->SqlSelectLimit($command, $offset, $limit);
 
     return json_encode($data);
 }

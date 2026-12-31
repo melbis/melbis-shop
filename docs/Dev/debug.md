@@ -15,6 +15,8 @@ https://site.com/?topic_id=5&debug_on_pass
 
 **The debugger state is stored in the PHP session** — once activated, it remains enabled as you navigate between pages of the site. This allows you to examine the behavior of different pages without manually adding the parameter to every URL.
 
+With the debugger enabled, the error page also shows the error details: the type, the place, the text, and the SQL query. Without it, a visitor sees only the response code and the time.
+
 To disable it — navigate to any page with the `debug_off` parameter:
 
 ```
@@ -164,7 +166,7 @@ A breakdown of the cache for individual SQL queries (`SqlSelectStatic`, `SqlSele
 | **Saved** | Estimated CPU time saved: query execution time multiplied by the number of hits |
 | **Unused, %** | Share of memory occupied by entries with one hit or none at all |
 | **Refresh reason** | Tables that have already invalidated entries in this group: name, number of killed entries, and how much time has passed since the change. Empty if nothing has gone stale yet |
-| **Unit:line** | Module and line where the entry was created. `SYSTEM` means a call from the root script, before modules started |
+| **Unit: place** | Module, followed by the file, the line, and the method that created the entry. `SYSTEM` means a call from the root script, before modules started |
 | **Cached query** | Query text |
 
 ### How to Read Average and Median

@@ -4,9 +4,7 @@ All module communication with the DB goes through `MELBIS()->Sql*` methods. Ther
 
 ## 1. General Rules
 
-Three things repeat in every call.
-
-**The first argument is always `__LINE__`.** This is not a formality: the debugger uses the line number to show which specific module query was executed, how long it took, and with what parameters — and in case of a SQL error, where to look for it.
+Two things repeat in every call.
 
 **The table name is written using `{DBNICK}`.** The engine substitutes the actual database prefix. If you write the prefix manually, the parser will stop with a "Wrong prefix in table name" error — and the check is intentional: it is by this very record that the engine learns which tables a module depends on, and when to drop its cache. Were it to let such a query through, the dependency would go unfound and the cache would stop being refreshed.
 
@@ -22,7 +20,7 @@ $param = [
     'topic_id'  => $topic_id,
     'price_max' => $price_max
     ];
-$store = MELBIS()->SqlSelect(__LINE__, $command, $param);
+$store = MELBIS()->SqlSelect($command, $param);
 ```
 
 Placeholders in the query text are written in uppercase with a colon — `:TOPIC_ID`. The engine converts parameter array keys to uppercase automatically, so in PHP you can write them however you like. The query is sent as a prepared statement: the value reaches the database separately from the query text, so a quote or semicolon inside a value will not break anything.
@@ -37,20 +35,34 @@ $command = "SELECT id FROM {DBNICK}_store WHERE brand_id IN ($brand_line)";
 
 The type cast here is not decoration: it is the only thing standing between a list from a visitor's request and the SQL text.
 
+**The engine finds the place of a query by itself.** On an error it shows the whole chain of calls, from the root script down to the query: the file, the line number in brackets, and what is called from it.
+
+```
+index.php[30] Run → melbis_goods.php[57] PriceGet → melbis_inc_price.php[12] SqlSelectFlat → Parser.php[5600]
+```
+
+The last link is a line of the engine itself; the place to look at is the link before it.
+
+If the module's function has already finished and the error was found in its output, the chain holds no call from the module. The module's name then stands in its place:
+
+```
+index.php[30] Run → melbis_goods → Parser.php[3959]
+```
+
 ## 2. Fetching Data
 
 The methods differ only in the form of the result — the query text and parameters work the same way for all of them.
 
 | Method | Returns |
 |---|---|
-| `SqlSelect($mLine, $mCommand, $mParams)` | array of all records |
-| `SqlSelectFlat($mLine, $mCommand, $mParams)` | a single record as a flat array (empty array if nothing was found) |
-| `SqlSelectValue($mLine, $mCommand, $mDefault, $mParams)` | column value(s) of a single record; the form and fallback value are set by `$mDefault` (see 2.1) |
-| `SqlSelectLimit($mLine, $mCommand, $mOffset, $mLimit, $mParams)` | a page of records and the total row count |
-| `SqlSelectPage($mLine, $mCommand, $mOrder, $mOffset, $mLimit, $mParams)` | the same, but filtering rows on the server side |
-| `SqlSelectEnum($mLine, $mCommand, $mKey, $mValue, $mParams)` | all records where field `$mKey` equals `$mValue` |
-| `SqlSelectEnumFlat($mLine, $mCommand, $mKey, $mValue, $mParams)` | a single such record |
-| `SqlSelectEnumValue($mLine, $mCommand, $mDefault, $mKey, $mValue, $mParams)` | column value(s) of such a record (like `SqlSelectValue`) |
+| `SqlSelect($mCommand, $mParams)` | array of all records |
+| `SqlSelectFlat($mCommand, $mParams)` | a single record as a flat array (empty array if nothing was found) |
+| `SqlSelectValue($mCommand, $mDefault, $mParams)` | column value(s) of a single record; the form and fallback value are set by `$mDefault` (see 2.1) |
+| `SqlSelectLimit($mCommand, $mOffset, $mLimit, $mParams)` | a page of records and the total row count |
+| `SqlSelectPage($mCommand, $mOrder, $mOffset, $mLimit, $mParams)` | the same, but filtering rows on the server side |
+| `SqlSelectEnum($mCommand, $mKey, $mValue, $mParams)` | all records where field `$mKey` equals `$mValue` |
+| `SqlSelectEnumFlat($mCommand, $mKey, $mValue, $mParams)` | a single such record |
+| `SqlSelectEnumValue($mCommand, $mDefault, $mKey, $mValue, $mParams)` | column value(s) of such a record (like `SqlSelectValue`) |
 | `SqlSelectStatic` / `SqlSelectStaticFlat` / `SqlSelectStaticValue` | same as `SqlSelect`/`SqlSelectFlat`/`SqlSelectValue`, but with in-memory result caching (see "Caching") |
 
 ### 2.1. A Value Instead of a Record
@@ -66,7 +78,7 @@ $param_count = [
     'clann' => $clann
     ];
 $command = "SELECT COUNT(*) FROM {DBNICK}_store WHERE clann = :clann";
-$total = MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_count);
+$total = MELBIS()->SqlSelectValue($command, 0, $param_count);
 ```
 
 > `NULL` from the database means "no value", and it also falls back to `$mDefault`. This is the main use case: `SUM`, `MAX`, `MIN`, `AVG` on an empty result set return one row with a `NULL` value (not zero rows), so a default of `0` is required for them — otherwise `NULL` will be returned instead of a number.
@@ -78,7 +90,7 @@ $param_id = [
     'id' => $id
     ];
 $command = "SELECT name, price FROM {DBNICK}_store WHERE id = :id";
-list($name, $price) = MELBIS()->SqlSelectValue(__LINE__, $command, ['', 0], $param_id);
+list($name, $price) = MELBIS()->SqlSelectValue($command, ['', 0], $param_id);
 ```
 
 `SqlSelectEnumValue` does the same on top of `SqlSelectEnumFlat` (see 2.2), and `SqlSelectStaticValue` is the caching variant (see "Caching").
@@ -97,7 +109,7 @@ $command = "SELECT id, name, price
               FROM {DBNICK}_store
              WHERE id IN ( $ids )
             ";
-$store = MELBIS()->SqlSelectEnumFlat(__LINE__, $command, 'id', $id);
+$store = MELBIS()->SqlSelectEnumFlat($command, 'id', $id);
 ```
 
 The list of identifiers for such a query is prepared by the parent module via `EnumSet`, and `EnumGet` retrieves it — this pair is described in the "Caching" section.
@@ -109,7 +121,7 @@ The memory key is computed from the query text and parameters, so the query text
 Both methods return an array with keys `total` (total rows), `offset`, `limit`, and `rows` (records for the page).
 
 ```php
-$goods = MELBIS()->SqlSelectLimit(__LINE__, $command, $offset, $limit, $param);
+$goods = MELBIS()->SqlSelectLimit($command, $offset, $limit, $param);
 
 MELBIS()->TplAssign($tpl, [
     'GOODS' => $goods['rows'],
@@ -129,7 +141,7 @@ $order = [
     'price'         => 'desc',
     's.id'          => 'asc'
     ];
-$goods = MELBIS()->SqlSelectPage(__LINE__, $command, $order, $offset, $limit, $param);
+$goods = MELBIS()->SqlSelectPage($command, $order, $offset, $limit, $param);
 ```
 
 Three requirements for the query that the engine does not verify:
@@ -147,7 +159,7 @@ This leads to the rule: **the sort field name is set by the developer, not the v
 Rarely needed — when the result is processed as a stream and expanding it into a full array is undesirable. `SqlQuery` returns a result pointer; four methods then operate on it:
 
 ```php
-$query = MELBIS()->SqlQuery(__LINE__, $command, $param);
+$query = MELBIS()->SqlQuery($command, $param);
 $rows = MELBIS()->SqlNumRows($query);
 
 MELBIS()->SqlDataSeek($query, 100);
@@ -178,7 +190,7 @@ $fields = [
     'param_id'  => $param_id,
     'value_dec' => $value
     ];
-MELBIS()->SqlInsert(__LINE__, '{DBNICK}_store_param', $fields);
+MELBIS()->SqlInsert('{DBNICK}_store_param', $fields);
 
 // Update: the last argument is the condition field (or array of fields)
 $fields = [
@@ -186,17 +198,17 @@ $fields = [
     'price'     => $price,
     'status_key'=> 'kGoodsExist'
     ];
-MELBIS()->SqlUpdate(__LINE__, '{DBNICK}_store', $fields, 'id');
+MELBIS()->SqlUpdate('{DBNICK}_store', $fields, 'id');
 
 // Delete
-MELBIS()->SqlDelete(__LINE__, '{DBNICK}_store_param', 'store_id', $store_id);
+MELBIS()->SqlDelete('{DBNICK}_store_param', 'store_id', $store_id);
 ```
 
-For `SqlUpdate`, the condition fields are listed in the same `$fields` array: the engine distributes the array itself — whatever is named in `$mKeyField` goes into `WHERE`, the rest goes into `SET`. The condition can be composite: `MELBIS()->SqlUpdate(__LINE__, $table, $fields, ['store_id', 'param_id'])`.
+For `SqlUpdate`, the condition fields are listed in the same `$fields` array: the engine distributes the array itself — whatever is named in `$mKeyField` goes into `WHERE`, the rest goes into `SET`. The condition can be composite: `MELBIS()->SqlUpdate($table, $fields, ['store_id', 'param_id'])`.
 
 Many rows at once are written with the block methods — see 3.1.
 
-`SqlDelete` accepts either a "field, value" pair or a full array of conditions: `MELBIS()->SqlDelete(__LINE__, $table, ['store_id' => $id, 'param_id' => $param])`.
+`SqlDelete` accepts either a "field, value" pair or a full array of conditions: `MELBIS()->SqlDelete($table, ['store_id' => $id, 'param_id' => $param])`.
 
 **Identifiers for new records are issued by `SqlGenId`**, not `AUTO_INCREMENT`:
 
@@ -225,7 +237,7 @@ $ids = MELBIS()->SqlGenIdBlock('store_param', count($values));
 
 The counter moves in a single query regardless of the block size, so a thousand identifiers cost the same as one. An empty request (`$mCount` less than one) returns an empty array and never goes to the database — there is no need to check the set size before the call. The table name, as with `SqlGenId`, is written without the prefix; if an ordinary table has no row in `{DBNICK}_generator`, execution stops with an error.
 
-**`SqlInsertBlock($mLine, $mTableName, $mRows)`** inserts an array of records in one query:
+**`SqlInsertBlock($mTableName, $mRows)`** inserts an array of records in one query:
 
 ```php
 $rows = [];
@@ -238,7 +250,7 @@ foreach ( $values as $param_id => $value )
         'value_dec' => $value
         ];
 }
-$count = MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_store_param', $rows);
+$count = MELBIS()->SqlInsertBlock('{DBNICK}_store_param', $rows);
 ```
 
 What you need to know about the set of rows:
@@ -255,15 +267,15 @@ What you need to know about the set of rows:
 
 A long set is split by the engine itself — a prepared query holds a limited number of values, and a network packet a limited volume. The parts go as separate queries, so a block on its own promises no "all or nothing": if the write has to be indivisible, wrap the call in a transaction (see 5) or take the tables with a lock (see 6).
 
-**`SqlInsertUpdateBlock($mLine, $mTableName, $mRows)`** — the same insert, but a row whose key already exists in the table is not added but rewritten. The match is looked for by the table's primary key or unique index, so the key must be in every row. This is how a set where some records already exist and others do not yet is saved with one call: the known rows go with their own `id`, the new ones with those issued by `SqlGenIdBlock`.
+**`SqlInsertUpdateBlock($mTableName, $mRows)`** — the same insert, but a row whose key already exists in the table is not added but rewritten. The match is looked for by the table's primary key or unique index, so the key must be in every row. This is how a set where some records already exist and others do not yet is saved with one call: the known rows go with their own `id`, the new ones with those issued by `SqlGenIdBlock`.
 
 ```php
-$count = MELBIS()->SqlInsertUpdateBlock(__LINE__, '{DBNICK}_client_field', $rows);
+$count = MELBIS()->SqlInsertUpdateBlock('{DBNICK}_client_field', $rows);
 ```
 
 The number of affected rows is returned as MySQL counts them: an inserted row counts as 1, a rewritten one as 2, one left unchanged as 0. A key that is not in the table starts a new row, so a wrong `id` here means an extra record.
 
-**`SqlUpdateBlock($mLine, $mTableName, $mRows, $mKeyField)`** only rewrites: rows that are not in the table are skipped, no new ones appear. The key is given as for `SqlUpdate` — a single column or a list — and is part of every row; the remaining columns of the row are what gets written.
+**`SqlUpdateBlock($mTableName, $mRows, $mKeyField)`** only rewrites: rows that are not in the table are skipped, no new ones appear. The key is given as for `SqlUpdate` — a single column or a list — and is part of every row; the remaining columns of the row are what gets written.
 
 ```php
 $rows = [];
@@ -274,7 +286,7 @@ foreach ( $prices as $store_id => $price )
         'price' => $price
         ];
 }
-$count = MELBIS()->SqlUpdateBlock(__LINE__, '{DBNICK}_store', $rows, 'id');
+$count = MELBIS()->SqlUpdateBlock('{DBNICK}_store', $rows, 'id');
 ```
 
 The number of changed rows is returned. A key met twice in the set gets the values of the last row — as with ordinary `SqlUpdate` calls in a row.
@@ -290,11 +302,11 @@ $command = "UPDATE {DBNICK}_store
                SET rating = rating + 1
              WHERE id = :ID
             ";
-MELBIS()->SqlQuery(__LINE__, $command, ['id' => $id]);
-MELBIS()->SqlTableChange(__LINE__, '{DBNICK}_store');
+MELBIS()->SqlQuery($command, ['id' => $id]);
+MELBIS()->SqlTableChange('{DBNICK}_store');
 ```
 
-`SqlTableChange($mLine, $mTables, $mCheckAffect = true)` accepts a table name or an array of names. By default, the mark is set only if the last query actually changed something — if no rows were affected, there is no need to invalidate the cache. Pass `false` as the third argument to mark the tables unconditionally.
+`SqlTableChange($mTables, $mCheckAffect = true)` accepts a table name or an array of names. By default, the mark is set only if the last query actually changed something — if no rows were affected, there is no need to invalidate the cache. Pass `false` as the third argument to mark the tables unconditionally.
 
 Returns a timestamp, or `false` if there were no changes.
 
@@ -303,23 +315,23 @@ This is perhaps the easiest method in the entire API to overlook: a forgotten ca
 ## 5. Transactions
 
 ```php
-MELBIS()->SqlBegin(__LINE__);
+MELBIS()->SqlBegin();
 try
 {
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_orders', $order);
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_order_goods', $goods);
+    MELBIS()->SqlInsert('{DBNICK}_orders', $order);
+    MELBIS()->SqlInsert('{DBNICK}_order_goods', $goods);
 
-    MELBIS()->SqlCommit(__LINE__);
+    MELBIS()->SqlCommit();
 }
 catch ( \Throwable $e )
 {
-    MELBIS()->SqlRollback(__LINE__);
+    MELBIS()->SqlRollback();
 }
 ```
 
-- `SqlBegin($mLine)` — start a transaction. Nested transactions are not supported: attempting to start a second one while the first is active stops parsing with an error.
-- `SqlCommit($mLine)` — commit.
-- `SqlRollback($mLine)` — roll back.
+- `SqlBegin()` — start a transaction. Nested transactions are not supported: attempting to start a second one while the first is active stops parsing with an error.
+- `SqlCommit()` — commit.
+- `SqlRollback()` — roll back.
 - `SqlTransactionActive()` — whether a transaction is currently in progress. Useful in a library function that does not know whether it was called inside a transaction or not.
 
 Note that tables must use a transaction-capable engine (InnoDB) — on MyISAM the calls will execute without errors, but no rollback will occur.
@@ -329,7 +341,7 @@ Note that tables must use a transaction-capable engine (InnoDB) — on MyISAM th
 `SqlTableLock` and `SqlTableUnlock` are **not** `LOCK TABLES` at the DBMS level, but a cooperative "occupied" mark that the application and all modules see. It is needed for coordination with the native client: while the manager is performing a batch operation on products, a background server task must not touch the same tables.
 
 ```php
-if ( !MELBIS()->SqlTableLock(__LINE__, ['{DBNICK}_store', '{DBNICK}_store_param']) )
+if ( !MELBIS()->SqlTableLock(['{DBNICK}_store', '{DBNICK}_store_param']) )
 {
     // Tables are already occupied by another operation — exit
     return '';
@@ -337,27 +349,27 @@ if ( !MELBIS()->SqlTableLock(__LINE__, ['{DBNICK}_store', '{DBNICK}_store_param'
 
 // ... lengthy batch work ...
 
-MELBIS()->SqlTableUnlock(__LINE__, ['{DBNICK}_store', '{DBNICK}_store_param']);
+MELBIS()->SqlTableUnlock(['{DBNICK}_store', '{DBNICK}_store_param']);
 ```
 
 `SqlTableLock` returns `false` if the tables could not be taken at all; in that case nothing is locked and the work should be deferred. The locking is **cooperative**: it does not physically prohibit anything, and only works insofar as all participants check it. Forgetting `SqlTableUnlock` is not an option — the tables will remain marked as occupied until manually cleared.
 
-**The method waits out an occupied table by itself.** The full signature is `SqlTableLock($mLine, $mTables, $mUserId = 0, $mTries = false, $mPause = false)`: the number of attempts and the pause between them in milliseconds; `false` means 10 attempts with a 500 ms pause. With the defaults, `false` arrives after ten attempts over five seconds — the method sits out somebody else's short piece of work rather than carrying the refusal through to a person. Whoever needs the former instant answer passes a single attempt:
+**The method waits out an occupied table by itself.** The full signature is `SqlTableLock($mTables, $mUserId = 0, $mTries = false, $mPause = false)`: the number of attempts and the pause between them in milliseconds; `false` means 10 attempts with a 500 ms pause. With the defaults, `false` arrives after ten attempts over five seconds — the method sits out somebody else's short piece of work rather than carrying the refusal through to a person. Whoever needs the former instant answer passes a single attempt:
 
 ```php
-$taken = MELBIS()->SqlTableLock(__LINE__, '{DBNICK}_store', $user_id, 1);
+$taken = MELBIS()->SqlTableLock('{DBNICK}_store', $user_id, 1);
 ```
 
 ### 6.1. The Owner of a Lock
 
-Both methods have a third argument — `$mUserId`, the user the table is taken **for**. It is visible in the application's list of locks, and the lock is released by it as well.
+Both methods have a second argument — `$mUserId`, the user the table is taken **for**. It is visible in the application's list of locks, and the lock is released by it as well.
 
 ```php
-$taken = MELBIS()->SqlTableLock(__LINE__, '{DBNICK}_store', $user_id);
+$taken = MELBIS()->SqlTableLock('{DBNICK}_store', $user_id);
 
 // ... work ...
 
-$gone = MELBIS()->SqlTableUnlock(__LINE__, '{DBNICK}_store', $user_id);
+$gone = MELBIS()->SqlTableUnlock('{DBNICK}_store', $user_id);
 ```
 
 By default there is a zero there — "held by a storefront module", as it always was, so code written earlier has not stopped working. Naming the user is worth doing where the work goes on in their name: a stuck lock is then not anonymous, and it is visible whose request left it behind.
@@ -369,7 +381,7 @@ The exception is the user's working tables, with the `u_` prefix: everyone has t
 **`SqlTableUnlock` answers with the number of rows released.** A zero means there was nothing to release — most often because it was taken under one name and is being released under another, and the lock has stayed hanging:
 
 ```php
-if ( MELBIS()->SqlTableUnlock(__LINE__, '{DBNICK}_store', $user_id) === 0 )
+if ( MELBIS()->SqlTableUnlock('{DBNICK}_store', $user_id) === 0 )
 {
     // Taken under the wrong name: the table is still standing occupied
 }
@@ -377,10 +389,10 @@ if ( MELBIS()->SqlTableUnlock(__LINE__, '{DBNICK}_store', $user_id) === 0 )
 
 The method releases only what `SqlTableLock` sets: a program window opened by the same user holds the table with a row of its own, and the call does not touch that row.
 
-**Whether the user holds the tables is answered by `SqlTableHeld($mLine, $mTables, $mUserId = 0)`.** `true` — every table named was taken by `SqlTableLock` in their name; a program window of the same user does not count. The method only reads. It is needed when one call takes the lock and another one writes: the writer cannot take it again, because an occupied table is occupied for its own owner as well.
+**Whether the user holds the tables is answered by `SqlTableHeld($mTables, $mUserId = 0)`.** `true` — every table named was taken by `SqlTableLock` in their name; a program window of the same user does not count. The method only reads. It is needed when one call takes the lock and another one writes: the writer cannot take it again, because an occupied table is occupied for its own owner as well.
 
 ```php
-if ( !MELBIS()->SqlTableHeld(__LINE__, '{DBNICK}_store', $user_id) )
+if ( !MELBIS()->SqlTableHeld('{DBNICK}_store', $user_id) )
 {
     // The table is not taken by this user — writing is not allowed
     return '';
@@ -389,10 +401,10 @@ if ( !MELBIS()->SqlTableHeld(__LINE__, '{DBNICK}_store', $user_id) )
 
 ## 7. Table Maintenance
 
-`SqlTableOptimize($mLine, $mTables = false)` executes `OPTIMIZE TABLE` and `ANALYZE TABLE`. Without the second argument, the method automatically iterates over all tables in the database that have unused space (`Data_free > 0`) and use the MyISAM or InnoDB engine:
+`SqlTableOptimize($mTables = false)` executes `OPTIMIZE TABLE` and `ANALYZE TABLE`. Without an argument, the method automatically iterates over all tables in the database that have unused space (`Data_free > 0`) and use the MyISAM or InnoDB engine:
 
 ```php
-$result = MELBIS()->SqlTableOptimize(__LINE__);
+$result = MELBIS()->SqlTableOptimize();
 ```
 
 This is a heavy, blocking operation — its place is in a nightly cron module, not in storefront code. Returns the DBMS report for each processed table.
@@ -404,7 +416,7 @@ This is a heavy, blocking operation — its place is in a nightly cron module, n
 ```php
 // Limit reading to 30 seconds
 $was = MELBIS()->SqlSession('max_execution_time', 30000);
-$rows = MELBIS()->SqlSelect(__LINE__, $command, $param);
+$rows = MELBIS()->SqlSelect($command, $param);
 
 // Put the previous value back
 MELBIS()->SqlSession('max_execution_time', $was);

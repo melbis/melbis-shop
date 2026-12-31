@@ -60,7 +60,7 @@ function Sub($mId)
     $param = [
         'id' => $mId
         ];
-    MELBIS()->SqlQuery(__LINE__, $command, $param);
+    MELBIS()->SqlQuery($command, $param);
 }
 ```
 
@@ -93,7 +93,7 @@ function Main($mVars)
               ORDER BY MIN(t.absindex), MIN(ts.pos)
                  LIMIT 100
                 ";
-    $goods = MELBIS()->SqlSelect(__LINE__, $command);
+    $goods = MELBIS()->SqlSelect($command);
     ...
 }
 ```

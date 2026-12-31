@@ -55,7 +55,9 @@ Then as text — the module's answer, up to 8000 bytes.
 
 ## Refusals
 
-If the storefront has answered with a code other than 200, the module did not run or has fallen. The refusal shows `mod`, `status` and the beginning of the storefront's answer, names the file where the whole answer lies, and the storefront's log `core/log/melbis/front.log` — there the engine writes the message, the file and the line of the fall. The log is read by [`engine_static_load`](engine_static_load.md).
+If the storefront has answered with a code other than 200, the module did not run or has fallen. The refusal shows `mod`, `status` and the beginning of the storefront's answer, names the file where the whole answer lies, and the storefront's log `core/log/melbis/front.log` — there the engine writes the message and the place of the fall. The log is read by [`engine_static_load`](engine_static_load.md).
+
+**The reason of the fall is only in the log**, and it is written while the file `error.save` lies in the site's root — see "[Logs, Errors, and Metrics](../Dev/log.md)". The error page shows the details only with the debugger enabled, and `agent.php` has none.
 
 | The beginning of the storefront's answer | When | What to do |
 |---|---|---|

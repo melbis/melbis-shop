@@ -68,7 +68,7 @@ The entry point runs a module only if:
 
 **The parameters** go the same way as the fields of a form — a list comes as an array — and the module gets them in one serialized argument: `post: serial` is declared in the manifest, the values lie in `$mVars['post']` — see "[Modular Scripts](../Dev/unit.md)". The service `login`, `secret` and `mod` the entry point removes before running the module.
 
-**The answer** passes through the parser like any page: templates, tags, cache. The whole of it is saved in `runs\<module>.txt` of the conversation folder. If the module has fallen, the message, the file and the line the engine writes into the storefront's log `core/log/melbis/front.log`.
+**The answer** passes through the parser like any page: templates, tags, cache. The whole of it is saved in `runs\<module>.txt` of the conversation folder. If the module has fallen, the message and the place of the fall the engine writes into the storefront's log `core/log/melbis/front.log` — while the file `error.save` lies in the site's root. The answer itself holds no reason.
 
 **There are no rights for running.** A ready `agent_*` module can be run by anyone who has signed in to the store; to create or change a module — a user with the right "Direct access → Development → Modify data".
 

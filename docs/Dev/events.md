@@ -77,7 +77,7 @@ all pass through it. A new order differs from a new version of an old one in
 that the order row does not exist yet:
 
 ```php
-$order = MELBIS()->SqlSelectFlat(__LINE__, $command, $param);
+$order = MELBIS()->SqlSelectFlat($command, $param);
 $order_new = !isset($order['id']);
 if ( $order_new )
 {
@@ -419,7 +419,7 @@ function OrderSum($mOrderId)
     $param_order = [
         'order_id' => $mOrderId
         ];
-    $order = MELBIS()->SqlSelectFlat(__LINE__, $command, $param_order);
+    $order = MELBIS()->SqlSelectFlat($command, $param_order);
 
     return (float) ( $order['total_sum'] ?? 0 );
 }

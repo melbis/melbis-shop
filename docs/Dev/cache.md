@@ -16,7 +16,7 @@ Useful for frequently called reference data inside modules where it makes no sen
 
 ```php
 // Load the list of currencies — the same for the entire page
-$currencies = MELBIS()->SqlSelectStatic(__LINE__,
+$currencies = MELBIS()->SqlSelectStatic(
     "SELECT id, name, rate
        FROM {DBNICK}_currency
       WHERE active = 1"
@@ -24,7 +24,7 @@ $currencies = MELBIS()->SqlSelectStatic(__LINE__,
 );
 
 // Load a single record
-$settings = MELBIS()->SqlSelectStaticFlat(__LINE__,
+$settings = MELBIS()->SqlSelectStaticFlat(
     "SELECT *
        FROM {DBNICK}_key_value
       WHERE key_name = :KEY",
@@ -46,7 +46,7 @@ Solves the N+1 query problem — when iterating over a list of products, a separ
 
 ```php
 // In the product list module:
-$goods = MELBIS()->SqlSelect(__LINE__, "SELECT id, name, price FROM {DBNICK}_store WHERE ...");
+$goods = MELBIS()->SqlSelect("SELECT id, name, price FROM {DBNICK}_store WHERE ...");
 
 // Register the set of IDs
 MELBIS()->EnumSet('store', array_column($goods, 'id'));
@@ -54,7 +54,7 @@ MELBIS()->EnumSet('store', array_column($goods, 'id'));
 
 Nested module `melbis_store_image`:
 ```php
-$image = MELBIS()->SqlSelectEnumFlat(__LINE__,
+$image = MELBIS()->SqlSelectEnumFlat(
     "SELECT store_id, file_name, upload_time
        FROM {DBNICK}_store_image
       WHERE store_id IN (:IDS)

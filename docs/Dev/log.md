@@ -8,8 +8,15 @@ statistics is described separately — in the "Debugger" section.
 ## Error Log
 
 Runtime errors and fatal PHP errors are intercepted by
-`units/melbis.php` and passed to the `MELBIS_halt` function — it outputs a page with
-an error description and stops script execution (see "Root Scripts").
+`units/melbis.php` and passed to the `MELBIS_halt` function — it outputs an
+error page and stops script execution (see "Root Scripts").
+
+**The details are visible only with the debugger enabled.** A visitor sees the response
+code and the time, while the error type, the place, the text, and the SQL query appear when
+the same address is opened with `debug_on_KEY` (see "Debugger"). Debug mode begins together
+with the session, so the page will show no details if the error happened before
+`DefineSession`, for example while connecting to the database, or in a root script without
+a session. Such errors are read in the log.
 
 **Writing to a file is enabled by the presence of the `error.save` file** in the project root. While
 it is absent, the message is not recorded anywhere. When it exists, errors are appended to
@@ -141,7 +148,7 @@ foreach ( MELBIS()->LogUnitsList() as $mod => $tmp )
     $stat = MELBIS()->LogUnitStat($mod);
     if ( ($stat['run_cnt'] ?? 0) == 0 ) continue;
 
-    MELBIS()->SqlQuery(__LINE__,
+    MELBIS()->SqlQuery(
         "INSERT INTO {DBNICK}_log
             SET name = :NAME, date_time = NOW(),
                 runtime = :RUNTIME, sql_time = :SQLTIME,
