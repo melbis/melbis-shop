@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -120,7 +120,7 @@ function CmdAdd($mUserId, $mParam)
 
     foreach ( $write as $pack )
     {
-        MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_store', $pack);
+        MELBIS()->SqlInsertBlock('{DBNICK}_store', $pack);
     }
 
     $hung = 0;
@@ -176,7 +176,7 @@ function CmdAdd($mUserId, $mParam)
                     'name'    => $word,
                     'pos'     => count($maps[$info_id]) + 1
                     ];
-                MELBIS()->SqlInsert(__LINE__, '{DBNICK}_info_value', $value);
+                MELBIS()->SqlInsert('{DBNICK}_info_value', $value);
 
                 $maps[$info_id][$key] = $value['id'];
                 $born++;
@@ -197,7 +197,7 @@ function CmdAdd($mUserId, $mParam)
 
     foreach ( $write as $pack )
     {
-        MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_store_info', $pack);
+        MELBIS()->SqlInsertBlock('{DBNICK}_store_info', $pack);
     }
 
 
@@ -230,7 +230,7 @@ function CmdAdd($mUserId, $mParam)
 
     foreach ( $write as $pack )
     {
-        MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_store_param', $pack);
+        MELBIS()->SqlInsertBlock('{DBNICK}_store_param', $pack);
     }
 
     SYS\TablesUnlock($tables, $mUserId);
@@ -273,7 +273,7 @@ function Allowed($mUserId, $mTopics)
                       FROM $allow
                      WHERE id IN ( $list )
                    ";
-        $rows = MELBIS()->SqlSelect(__LINE__, $command);
+        $rows = MELBIS()->SqlSelect($command);
         $lost = array_diff($mTopics, array_column($rows, 'id'));
 
         if ( count($lost) > 0 )
@@ -349,7 +349,7 @@ function ValueMap($mInfoId)
     $param_value = [
         'info_id' => $mInfoId
         ];
-    $rows = MELBIS()->SqlSelect(__LINE__, $command, $param_value);
+    $rows = MELBIS()->SqlSelect($command, $param_value);
 
     $map = [];
     foreach ( $rows as $row )

@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -97,7 +97,7 @@ function CmdUpdate($mUserId, $mParam)
             'id'    => $user_id,
             'login' => $login
             ];
-        $keyed = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_user);
+        $keyed = (int)MELBIS()->SqlSelectValue($command, 0, $param_user);
         if ( $keyed > 0 )
         {
             return [
@@ -193,7 +193,7 @@ function CmdGroupRemove($mUserId, $mParam)
                   FROM {DBNICK}_user
                  WHERE group_id IN ( $list )
                ";
-    $people = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0);
+    $people = (int)MELBIS()->SqlSelectValue($command, 0);
 
     if ( $people > 0 )
     {
@@ -336,7 +336,7 @@ function People($mMore)
     $command = "SELECT $fields
                   FROM {DBNICK}_user
                ";
-    $users = MELBIS()->SqlSelect(__LINE__, $command);
+    $users = MELBIS()->SqlSelect($command);
 
     $said = TABLE\Read($mMore);
     $tables = $said['tables'];
@@ -375,7 +375,7 @@ function Login($mLogin, $mSelfId)
         'login'   => $login,
         'self_id' => $mSelfId
         ];
-    $busy = MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_login);
+    $busy = MELBIS()->SqlSelectValue($command, 0, $param_login);
     if ( $busy != 0 )
     {
         return [

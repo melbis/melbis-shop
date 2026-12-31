@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -48,7 +48,7 @@ function Run($mUserId, $mVersion)
         $param = [
             'order_id'  => $mVersion['order_id']
             ];
-        $hash = MELBIS()->SqlSelectFlat(__LINE__, $command, $param);                
+        $hash = MELBIS()->SqlSelectFlat($command, $param);                
         if ( $mVersion['parent_version_id'] != $hash['version_id'] )
         {
             $result['orders'][] = $mVersion['order_id'];
@@ -69,7 +69,7 @@ function Run($mUserId, $mVersion)
     $version['client_id'] = $mVersion['client_id'];
     $version['date_time'] = $now;
     $version['total_sum'] = $mVersion['total_sum'];      
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_orders_version', $version);                     
+    MELBIS()->SqlInsert('{DBNICK}_orders_version', $version);                     
     
 
     // Client 
@@ -81,7 +81,7 @@ function Run($mUserId, $mVersion)
     $param = [
         'client_id' => $mVersion['client_id']
         ];
-    $client = MELBIS()->SqlSelectFlat(__LINE__, $command, $param);
+    $client = MELBIS()->SqlSelectFlat($command, $param);
     if ( !isset($client['id']) )
     {
         // New client
@@ -91,7 +91,7 @@ function Run($mUserId, $mVersion)
         $client['reg_date'] = $now;
         
         // Add new client        
-        MELBIS()->SqlInsert(__LINE__, '{DBNICK}_client', $client);        
+        MELBIS()->SqlInsert('{DBNICK}_client', $client);        
         
         // Save client field
         if ( is_array($mVersion['client']) )
@@ -110,7 +110,7 @@ function Run($mUserId, $mVersion)
                     'value_txt' => $item['value_txt']
                     ];
             }
-            MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_client_field', $rows);
+            MELBIS()->SqlInsertBlock('{DBNICK}_client_field', $rows);
         }
     } 
     else
@@ -133,7 +133,7 @@ function Run($mUserId, $mVersion)
                     ];
             }
             $keys = ['client_id', 'field_id'];
-            MELBIS()->SqlUpdateBlock(__LINE__, '{DBNICK}_client_field', $rows, $keys);
+            MELBIS()->SqlUpdateBlock('{DBNICK}_client_field', $rows, $keys);
         }
     } 
     
@@ -141,7 +141,7 @@ function Run($mUserId, $mVersion)
     $hash = [];
     $hash['id'] = $client['id'];
     $hash['last_date'] = $now;            
-    MELBIS()->SqlUpdate(__LINE__, '{DBNICK}_client', $hash, 'id');      
+    MELBIS()->SqlUpdate('{DBNICK}_client', $hash, 'id');      
     
     // Save client field      
     if ( is_array($mVersion['client']) )
@@ -152,7 +152,7 @@ function Run($mUserId, $mVersion)
             $item['version_id'] = $version['id'];
             $rows[] = $item;
         }
-        MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_orders_client_field', $rows);
+        MELBIS()->SqlInsertBlock('{DBNICK}_orders_client_field', $rows);
     }
 
 
@@ -167,7 +167,7 @@ function Run($mUserId, $mVersion)
             unset($item['store_option']);
             $rows[] = $item;
         }
-        MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_orders_store', $rows);
+        MELBIS()->SqlInsertBlock('{DBNICK}_orders_store', $rows);
 
         // The rows in the order written
         $command = "SELECT id
@@ -178,7 +178,7 @@ function Run($mUserId, $mVersion)
         $param = [
             'version_id' => $version['id']
             ];
-        $stores = MELBIS()->SqlSelect(__LINE__, $command, $param);
+        $stores = MELBIS()->SqlSelect($command, $param);
         $ids = array_column($stores, 'id');
 
         // Order Store Option
@@ -196,7 +196,7 @@ function Run($mUserId, $mVersion)
                 }
             }
         }
-        MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_orders_store_option', $options);
+        MELBIS()->SqlInsertBlock('{DBNICK}_orders_store_option', $options);
     }
     
 
@@ -210,7 +210,7 @@ function Run($mUserId, $mVersion)
             $item['version_id'] = $version['id'];
             $rows[] = $item;
         }
-        MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_orders_option', $rows);
+        MELBIS()->SqlInsertBlock('{DBNICK}_orders_option', $rows);
     }
               
     
@@ -223,7 +223,7 @@ function Run($mUserId, $mVersion)
     $param = [
         'order_id' => $mVersion['order_id']
         ];
-    $order = MELBIS()->SqlSelectFlat(__LINE__, $command, $param);
+    $order = MELBIS()->SqlSelectFlat($command, $param);
     $order_new = !isset($order['id']);
     if ( $order_new )
     {
@@ -231,17 +231,17 @@ function Run($mUserId, $mVersion)
         $code_parts = str_split(substr(time(), -6), 3);
         $order['code'] = '#'.date("d").'-'.implode('-', $code_parts);                                                                                
         $order['date_time'] = $now;         
-        MELBIS()->SqlInsert(__LINE__, '{DBNICK}_orders', $order);
+        MELBIS()->SqlInsert('{DBNICK}_orders', $order);
     }    
         
     // Update version
     $version['client_id'] = $client['id'];
     $version['order_id'] = $order['id'];
-    MELBIS()->SqlUpdate(__LINE__, '{DBNICK}_orders_version', $version, 'id');    
+    MELBIS()->SqlUpdate('{DBNICK}_orders_version', $version, 'id');    
     
     // Update order
     $order['version_id'] = $version['id'];
-    MELBIS()->SqlUpdate(__LINE__, '{DBNICK}_orders', $order, 'id');
+    MELBIS()->SqlUpdate('{DBNICK}_orders', $order, 'id');
 
     // Tell the store about a new order, wherever it was placed
     if ( $order_new )

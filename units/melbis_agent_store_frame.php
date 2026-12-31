@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -162,7 +162,7 @@ const SCHEMA = [
 function CmdLock($mUserId, $mParam)
 {
     $tables = TABLE\Names(SCHEMA, 'u_');
-    $taken = MELBIS()->SqlTableLock(__LINE__, $tables, $mUserId);
+    $taken = MELBIS()->SqlTableLock($tables, $mUserId);
     if ( !$taken )
     {
         return [
@@ -184,7 +184,7 @@ function CmdLock($mUserId, $mParam)
 function CmdUnlock($mUserId, $mParam)
 {
     $tables = TABLE\Names(SCHEMA, 'u_');
-    $gone = MELBIS()->SqlTableUnlock(__LINE__, $tables, $mUserId);
+    $gone = MELBIS()->SqlTableUnlock($tables, $mUserId);
 
     $message = 'The tool held nothing - a workspace the Descriptions window holds stays with it';
     if ( $gone > 0 ) $message = 'The personal workspace is given back: the Descriptions window takes it when opened anew';
@@ -235,11 +235,11 @@ function CmdClear($mUserId, $mParam)
     $command = "SELECT COUNT(*) AS rows_all, COALESCE(SUM(was_update), 0) AS rows_changed
                   FROM {DBNICK}_u_store
                  WHERE user_id = :USER_ID";
-    $goods = MELBIS()->SqlSelectFlat(__LINE__, $command, $param_user);
+    $goods = MELBIS()->SqlSelectFlat($command, $param_user);
     $command = "SELECT COUNT(*) AS rows_all, COALESCE(SUM(was_update), 0) AS rows_changed
                   FROM {DBNICK}_u_info_value
                  WHERE user_id = :USER_ID";
-    $values = MELBIS()->SqlSelectFlat(__LINE__, $command, $param_user);
+    $values = MELBIS()->SqlSelectFlat($command, $param_user);
 
     $lost_goods = ( $scope == 'unchanged' ) ? 0 : (int)$goods['rows_changed'];
     $lost_values = ( $scope == 'all' ) ? (int)$values['rows_changed'] : 0;
@@ -270,7 +270,7 @@ function CmdClear($mUserId, $mParam)
                        AND s.user_id = x.user_id
                      WHERE x.user_id = :USER_ID
                            $only";
-        MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+        MELBIS()->SqlQuery($command, $param_user);
     }
 
     $only = '';
@@ -278,7 +278,7 @@ function CmdClear($mUserId, $mParam)
     $command = "DELETE FROM {DBNICK}_u_store
                       WHERE user_id = :USER_ID
                             $only";
-    MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+    MELBIS()->SqlQuery($command, $param_user);
     $gone = MELBIS()->SqlAffectedRows();
 
     $message = $gone.' goods out of the personal workspace';
@@ -290,11 +290,11 @@ function CmdClear($mUserId, $mParam)
     {
         $command = "DELETE FROM {DBNICK}_u_files_info_value
                           WHERE user_id = :USER_ID";
-        MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+        MELBIS()->SqlQuery($command, $param_user);
 
         $command = "DELETE FROM {DBNICK}_u_info_value
                           WHERE user_id = :USER_ID";
-        MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+        MELBIS()->SqlQuery($command, $param_user);
         $values_gone = MELBIS()->SqlAffectedRows();
 
         $message .= ', and '.$values_gone.' values of the lists';
@@ -370,7 +370,7 @@ function CmdAdd($mUserId, $mParam)
     $row['id'] = $id;
     $row['user_id'] = $mUserId;
     $row['was_update'] = 1;
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_u_store', $row);
+    MELBIS()->SqlInsert('{DBNICK}_u_store', $row);
 
     // Hung in its section
     $link_id = MELBIS()->SqlGenId('u_topic_store', $mUserId);
@@ -381,7 +381,7 @@ function CmdAdd($mUserId, $mParam)
         'store_id' => $id,
         'pos'      => $link_id
         ];
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_u_topic_store', $link);
+    MELBIS()->SqlInsert('{DBNICK}_u_topic_store', $link);
 
     return [
         'result'  => true,
@@ -428,7 +428,7 @@ function CmdUpdate($mUserId, $mParam)
     foreach ( $ids as $id )
     {
         $fields['id'] = $id;
-        MELBIS()->SqlUpdate(__LINE__, '{DBNICK}_u_store', $fields, $key);
+        MELBIS()->SqlUpdate('{DBNICK}_u_store', $fields, $key);
     }
 
     $count = count($ids);
@@ -595,7 +595,7 @@ function CmdValueTake($mUserId, $mParam)
     $param_user = [
         'user_id' => $mUserId
         ];
-    $rows = MELBIS()->SqlSelect(__LINE__, $command, $param_user);
+    $rows = MELBIS()->SqlSelect($command, $param_user);
 
     $count = count($rows);
 
@@ -724,7 +724,7 @@ function CmdValueUpdate($mUserId, $mParam)
     foreach ( $ids as $id )
     {
         $fields['id'] = $id;
-        MELBIS()->SqlUpdate(__LINE__, '{DBNICK}_u_info_value', $fields, $key);
+        MELBIS()->SqlUpdate('{DBNICK}_u_info_value', $fields, $key);
     }
 
     $count = count($ids);
@@ -760,23 +760,23 @@ function CmdValueRemove($mUserId, $mParam)
                   FROM {DBNICK}_u_store_info
                  WHERE user_id = :USER_ID
                    AND value_id IN ( $list )";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command, $param_user);
+    $rows = MELBIS()->SqlSelect($command, $param_user);
     $goods = array_column($rows, 'store_id');
 
     $command = "DELETE FROM {DBNICK}_u_store_info
                       WHERE user_id = :USER_ID
                         AND value_id IN ( $list )";
-    MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+    MELBIS()->SqlQuery($command, $param_user);
 
     $command = "DELETE FROM {DBNICK}_u_files_info_value
                       WHERE user_id = :USER_ID
                         AND elem_id IN ( $list )";
-    MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+    MELBIS()->SqlQuery($command, $param_user);
 
     $command = "DELETE FROM {DBNICK}_u_info_value
                       WHERE user_id = :USER_ID
                         AND id IN ( $list )";
-    MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+    MELBIS()->SqlQuery($command, $param_user);
 
     if ( count($goods) > 0 ) Changed($mUserId, $goods);
 
@@ -883,7 +883,7 @@ function CmdClannNew($mUserId, $mParam)
             'was_update'  => 1,
             'update_time' => $now
             ];
-        MELBIS()->SqlUpdate(__LINE__, '{DBNICK}_u_store', $row, $key);
+        MELBIS()->SqlUpdate('{DBNICK}_u_store', $row, $key);
     }
 
     $count = count($ids);
@@ -991,7 +991,7 @@ function Held($mUserId)
 {
     // The tool's own hold
     $tables = TABLE\Names(SCHEMA, 'u_');
-    $held = MELBIS()->SqlTableHeld(__LINE__, $tables, $mUserId);
+    $held = MELBIS()->SqlTableHeld($tables, $mUserId);
     if ( !$held )
     {
         return [
@@ -1019,7 +1019,7 @@ function Allowed($mUserId, $mTable, $mIds)
     $param_user = [
         'user_id' => $mUserId
         ];
-    $rows = MELBIS()->SqlSelect(__LINE__, $command, $param_user);
+    $rows = MELBIS()->SqlSelect($command, $param_user);
     $there = array_column($rows, 'id');
     $lost = array_diff($mIds, $there);
 
@@ -1054,7 +1054,7 @@ function Changed($mUserId, $mIds)
     $param_user = [
         'user_id' => $mUserId
         ];
-    MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+    MELBIS()->SqlQuery($command, $param_user);
 }
 
 
@@ -1151,7 +1151,7 @@ function ValueList($mUserId, $mInfoId)
         'user_id' => $mUserId,
         'info_id' => $mInfoId
         ];
-    $count = MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_list);
+    $count = MELBIS()->SqlSelectValue($command, 0, $param_list);
     if ( $count > 0 ) return;
 
     $info_ids = [$mInfoId];
@@ -1172,7 +1172,7 @@ function ValueFind($mUserId, $mInfoId, $mWord)
         'user_id' => $mUserId,
         'info_id' => $mInfoId
         ];
-    $rows = MELBIS()->SqlSelect(__LINE__, $command, $param_list);
+    $rows = MELBIS()->SqlSelect($command, $param_list);
 
     // Case aside, nothing else
     $trimmed = trim($mWord);
@@ -1214,7 +1214,7 @@ function ValueAdd($mUserId, $mInfoId, $mFields)
                       FROM {DBNICK}_u_info_value
                      WHERE user_id = :USER_ID
                        AND info_id = :INFO_ID";
-        $last = MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_list);
+        $last = MELBIS()->SqlSelectValue($command, 0, $param_list);
         $row['pos'] = $last + 1;
     }
 
@@ -1225,7 +1225,7 @@ function ValueAdd($mUserId, $mInfoId, $mFields)
     $row['info_id'] = $mInfoId;
     $row['was_update'] = 1;
     $row['name'] = trim($row['name']);
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_u_info_value', $row);
+    MELBIS()->SqlInsert('{DBNICK}_u_info_value', $row);
 
     return [
         'result' => true,
@@ -1259,13 +1259,13 @@ function Drop($mUserId, $mIds)
         $command = "DELETE FROM {DBNICK}_u_$table
                           WHERE user_id = :USER_ID
                             AND $key IN ( $list )";
-        MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+        MELBIS()->SqlQuery($command, $param_user);
     }
 
     $command = "DELETE FROM {DBNICK}_u_store
                       WHERE user_id = :USER_ID
                         AND id IN ( $list )";
-    MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+    MELBIS()->SqlQuery($command, $param_user);
 }
 
 
@@ -1286,7 +1286,7 @@ function SlaveAdd($mUserId, $mTable, $mIds, $mFields)
         $row['user_id'] = $mUserId;
         $row['store_id'] = $id;
         if ( $ordered ) $row['pos'] = $row['id'];
-        MELBIS()->SqlInsert(__LINE__, '{DBNICK}_u_'.$mTable, $row);
+        MELBIS()->SqlInsert('{DBNICK}_u_'.$mTable, $row);
     }
 
     Changed($mUserId, $mIds);
@@ -1339,7 +1339,7 @@ function SlaveUpdate($mUserId, $mTable, $mIds, $mFields)
     foreach ( $mIds as $id )
     {
         $fields['id'] = $id;
-        MELBIS()->SqlUpdate(__LINE__, '{DBNICK}_u_'.$mTable, $fields, $key);
+        MELBIS()->SqlUpdate('{DBNICK}_u_'.$mTable, $fields, $key);
     }
 
     Changed($mUserId, $goods);
@@ -1370,7 +1370,7 @@ function SlaveRemove($mUserId, $mTable, $mIds)
     $param_user = [
         'user_id' => $mUserId
         ];
-    MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+    MELBIS()->SqlQuery($command, $param_user);
 
     Changed($mUserId, $goods);
 
@@ -1429,7 +1429,7 @@ function Take($mUserId, $mSaid)
     $param_user = [
         'user_id' => $mUserId
         ];
-    $rows = MELBIS()->SqlSelect(__LINE__, $command, $param_user);
+    $rows = MELBIS()->SqlSelect($command, $param_user);
 
     // Changed copies stay, the rest anew
     $there = [];
@@ -1473,7 +1473,7 @@ function Take($mUserId, $mSaid)
                   JOIN {DBNICK}_info i
                     ON i.id = si.info_id
                  WHERE si.store_id IN ( $list )";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
     $info_ids = array_column($rows, 'info_id');
     if ( count($info_ids) > 0 ) TakeValues($mUserId, $info_ids);
 
@@ -1488,7 +1488,7 @@ function Take($mUserId, $mSaid)
                  WHERE user_id = :USER_ID
                    AND id BETWEEN :FIRST AND :LAST
               ORDER BY id";
-    $taken = MELBIS()->SqlSelect(__LINE__, $command, $goods);
+    $taken = MELBIS()->SqlSelect($command, $goods);
 
     $count = count($taken);
 
@@ -1529,7 +1529,7 @@ function TakeValues($mUserId, $mInfoIds)
                  WHERE v.user_id = :USER_ID
                    AND v.was_update = 0
                    AND iv.info_id IN ( $infos )";
-    MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+    MELBIS()->SqlQuery($command, $param_user);
 
 
     // Their files come anew
@@ -1544,7 +1544,7 @@ function TakeValues($mUserId, $mInfoIds)
                  WHERE f.user_id = :USER_ID
                    AND v.was_update = 0
                    AND iv.info_id IN ( $infos )";
-    MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+    MELBIS()->SqlQuery($command, $param_user);
 
 
     // Values the workspace lacks
@@ -1727,7 +1727,7 @@ function TakeRows($mTable, $mInsert, $mFrom, $mParam)
 {
     // As many ids as rows
     $command = "SELECT COUNT(*) $mFrom";
-    $count = MELBIS()->SqlSelectValue(__LINE__, $command, 0, $mParam);
+    $count = MELBIS()->SqlSelectValue($command, 0, $mParam);
     if ( $count == 0 ) return [];
 
     $ids = MELBIS()->SqlGenIdBlock($mTable, $count, $mParam['user_id']);
@@ -1736,7 +1736,7 @@ function TakeRows($mTable, $mInsert, $mFrom, $mParam)
     $param_rows['row_last'] = end($ids);
 
     $command = "$mInsert $mFrom";
-    MELBIS()->SqlQuery(__LINE__, $command, $param_rows);
+    MELBIS()->SqlQuery($command, $param_rows);
 
     return $param_rows;
 }
@@ -1758,14 +1758,14 @@ function TakeFileParents($mTable, $mSource, $mRows)
                    SET c.parent_id = p.id
                  WHERE c.user_id = :USER_ID
                    AND c.id BETWEEN :ROW_FIRST AND :ROW_LAST";
-    MELBIS()->SqlQuery(__LINE__, $command, $mRows);
+    MELBIS()->SqlQuery($command, $mRows);
 
     // The window keeps it empty
     $command = "UPDATE {DBNICK}_$mTable
                    SET base_id = NULL
                  WHERE user_id = :USER_ID
                    AND id BETWEEN :ROW_FIRST AND :ROW_LAST";
-    MELBIS()->SqlQuery(__LINE__, $command, $mRows);
+    MELBIS()->SqlQuery($command, $mRows);
 }
 
 

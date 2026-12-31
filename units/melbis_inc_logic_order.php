@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -547,7 +547,7 @@ function Load($mUserId, $mOrderId)
     $param = [
         'order_id' => $mOrderId
         ];                       
-    $version = MELBIS()->SqlSelectFlat(__LINE__, $command, $param);
+    $version = MELBIS()->SqlSelectFlat($command, $param);
     if ( !isset($version['id']) ) return [];
 
     $version['parent_version_id'] = $version['id'];
@@ -567,7 +567,7 @@ function Load($mUserId, $mOrderId)
     $param = [
         'version_id' => $version_id
         ];                         
-    $fields = MELBIS()->SqlSelect(__LINE__, $command, $param);
+    $fields = MELBIS()->SqlSelect($command, $param);
     foreach ( $fields as $field ) 
     {
         unset($field['id']);
@@ -586,7 +586,7 @@ function Load($mUserId, $mOrderId)
     $param = [
         'version_id' => $version_id
         ];
-    $options = MELBIS()->SqlSelect(__LINE__, $command, $param);
+    $options = MELBIS()->SqlSelect($command, $param);
     $store_options = [];
     foreach ( $options as $option )
     {
@@ -609,7 +609,7 @@ function Load($mUserId, $mOrderId)
     $param = [
         'version_id' => $version_id
         ];
-    $stores = MELBIS()->SqlSelect(__LINE__, $command, $param);
+    $stores = MELBIS()->SqlSelect($command, $param);
     foreach ( $stores as $store )
     {
         $store_id = $store['id'];
@@ -631,7 +631,7 @@ function Load($mUserId, $mOrderId)
     $param = [
         'version_id' => $version_id
         ];                          
-    $options = MELBIS()->SqlSelect(__LINE__, $command, $param);
+    $options = MELBIS()->SqlSelect($command, $param);
     foreach ( $options as $option ) 
     {
         unset($option['id']);
@@ -722,7 +722,7 @@ function GoodsAdd($mVersion, $mStoreId, $mAmount = 1, $mPriceOut = 0)
     $param = [
         'store_id'  => $mStoreId
         ];               
-    $store = MELBIS()->SqlSelectFlat(__LINE__, $command, $param);
+    $store = MELBIS()->SqlSelectFlat($command, $param);
     if ( isset($store['store_id']) )
     {
         // Every price its own currency
@@ -809,7 +809,7 @@ function GoodsDiscount($mKindKey, $mSum, $mStoreId)
         'kind_key'  => $mKindKey,
         'now'       => $now
         ];                  
-    $rates = MELBIS()->SqlSelect(__LINE__, $command, $param); 
+    $rates = MELBIS()->SqlSelect($command, $param); 
     
     // A ladder, the highest wins
     $disc_proc = 0;

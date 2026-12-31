@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -40,7 +40,7 @@ function Main($mVars)
         $params = [
             'id' => $store_id 
             ];        
-        $store = MELBIS()->SqlSelectFlat(__LINE__, $command, $params);          
+        $store = MELBIS()->SqlSelectFlat($command, $params);          
 
         if ( !isset($store['id']) )
         {
@@ -75,7 +75,7 @@ function Main($mVars)
         $params = [
             'id' => $id 
             ];        
-        $topic = MELBIS()->SqlSelectFlat(__LINE__, $command, $params);          
+        $topic = MELBIS()->SqlSelectFlat($command, $params);          
                                    
         if ( !isset($topic['id']) ) 
         {   
@@ -121,7 +121,7 @@ function Main($mVars)
                 $params = [
                     'topic_id' => $topic['id'] 
                     ];                        
-                $text = MELBIS()->SqlSelectFlat(__LINE__, $command, $params);
+                $text = MELBIS()->SqlSelectFlat($command, $params);
                 if ( !isset($text['id']) )
                 {
                     // Error                 

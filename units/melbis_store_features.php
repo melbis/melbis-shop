@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -51,7 +51,7 @@ function Main($mVars)
               GROUP BY si.store_id, i.id
               ORDER BY i.absindex
                 ";
-    $info = MELBIS()->SqlSelectEnum(__LINE__, $command, 'store_id', $id);
+    $info = MELBIS()->SqlSelectEnum($command, 'store_id', $id);
     if ( empty($info) ) return '';
 
     // Assign

@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -42,7 +42,7 @@ function Main($mVars)
     $param = [
         'key'   => $key
         ];
-    $image = MELBIS()->SqlSelectEnumFlat(__LINE__, $command, 'elem_id', $id, $param);
+    $image = MELBIS()->SqlSelectEnumFlat($command, 'elem_id', $id, $param);
 
     // Image
     MELBIS()->TplAssign($tpl, 'IMG', $image);

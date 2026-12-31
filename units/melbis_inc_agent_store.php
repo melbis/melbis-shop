@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -173,7 +173,7 @@ function LinkTopic($mTopicId, $mIds)
             ];
     }
 
-    MELBIS()->SqlInsertBlock(__LINE__, '{DBNICK}_topic_store', $link);
+    MELBIS()->SqlInsertBlock('{DBNICK}_topic_store', $link);
 }
 
 
@@ -223,7 +223,7 @@ function Allowed($mUserId, $mIds, $mPlace)
                  WHERE ts.store_id IN ( $list )
               GROUP BY ts.store_id
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
     $ids = array_column($rows, 'id');
     $lost = array_diff($mIds, $ids);
 
@@ -261,7 +261,7 @@ function SlaveAllowed($mUserId, $mTable, $mIds, $mPlace)
                  WHERE x.id IN ( $list )
               GROUP BY x.id
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
     $ids = array_column($rows, 'id');
     $lost = array_diff($mIds, $ids);
 
@@ -295,7 +295,7 @@ function TopicBranch($mIds, $mSub)
     $list = implode(',', $named);
 
     $command = "DROP TEMPORARY TABLE IF EXISTS {DBNICK}_tmp_branch";
-    MELBIS()->SqlQuery(__LINE__, $command);
+    MELBIS()->SqlQuery($command);
 
     if ( $mSub )
     {
@@ -322,7 +322,7 @@ function TopicBranch($mIds, $mSub)
                           WHERE id IN ( $list )
                        ";
     }
-    MELBIS()->SqlQuery(__LINE__, $command);
+    MELBIS()->SqlQuery($command);
 
     return '{DBNICK}_tmp_branch';
 }

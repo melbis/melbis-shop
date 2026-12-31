@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -251,7 +251,7 @@ function CmdBrandAdd($mUserId, $mParam)
     $param_link = [
         'provider_id' => $mParam['provider_id']
         ];
-    $linked = MELBIS()->SqlSelect(__LINE__, $command, $param_link);
+    $linked = MELBIS()->SqlSelect($command, $param_link);
     if ( count($linked) > 0 )
     {
         $brand_set = array_column($linked, 'brand_id');

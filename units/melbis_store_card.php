@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -46,7 +46,7 @@ function Main($mVars)
                   FROM {DBNICK}_store s
                  WHERE s.id IN ( $ids )
                 ";
-    $store = MELBIS()->SqlSelectEnumFlat(__LINE__, $command, 'id', $id);
+    $store = MELBIS()->SqlSelectEnumFlat($command, 'id', $id);
     if ( empty($store) ) return '';
 
     // Price

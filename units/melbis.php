@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -194,6 +194,15 @@ function MELBIS_halt($mType, $mFile, $mError, $mInfo = '')
             header('Content-Type: text/html; charset=utf-8');
         }
     }   
+
+    // Details for debugger only
+    $debug = MELBIS(false)?->DebugState() ?? false;
+
+    // Values are not markup
+    $type = htmlspecialchars((string)$mType, double_encode: false);
+    $source = htmlspecialchars((string)$mFile, double_encode: false);
+    $message = htmlspecialchars((string)$mError, double_encode: false);
+    $info = htmlspecialchars((string)$mInfo, double_encode: false);
     
 ?>    
 <!doctype html>
@@ -210,12 +219,16 @@ function MELBIS_halt($mType, $mFile, $mError, $mInfo = '')
             <h3 class="card-header text-center">An exception occurred in shop's script</h3>
             <div class="card-body bg-white text-dark"> 
                 <h1 class="text-center"><?php echo $error_header; ?></h1>
+                <?php if ( $debug ) { ?>
                 <ul class="list-group list-group-flush">
-                    <li class="list-group-item"><strong>Error type:</strong> <code><?php echo $mType; ?></code></li>
-                    <li class="list-group-item"><strong>Source, line:</strong> <code><?php echo $mFile; ?></code></li>
-                    <li class="list-group-item"><strong>Error message:</strong> <code><?php echo $mError; ?></code> </li>
+                    <li class="list-group-item"><strong>Error type:</strong> <code><?php echo $type; ?></code></li>
+                    <li class="list-group-item"><strong>Source, line:</strong> <code><?php echo $source; ?></code></li>
+                    <li class="list-group-item"><strong>Error message:</strong> <code><?php echo $message; ?></code> </li>
                 </ul>                                
-                <pre class="pre-scrollable my-2" style="white-space: pre-wrap"> <?php echo $mInfo; ?> </pre>
+                <pre class="pre-scrollable my-2" style="white-space: pre-wrap"> <?php echo $info; ?> </pre>
+                <?php } else { ?>
+                <p class="text-center mb-0">To see the full error text, turn on the debugger or edit MELBIS_halt.</p>
+                <?php } ?>
             </div>
             <div class="card-footer bg-light text-muted text-right">
                 <?php echo date("H:i:s d-m-Y"); ?>   

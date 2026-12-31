@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -432,7 +432,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
             'user_id' => $mUserId,
             'id'      => $elem_id
             ];
-        $row = MELBIS()->SqlSelectFlat(__LINE__, $command, $param_own);
+        $row = MELBIS()->SqlSelectFlat($command, $param_own);
         if ( !isset($row['id']) ) return EntityGone($mEntity, $elem_id);
         if ( $mEntity == 'u_store' ) return true;
 
@@ -446,7 +446,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
         $param_info = [
             'id' => $row['info_id']
             ];
-        $may = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_info);
+        $may = (int)MELBIS()->SqlSelectValue($command, 0, $param_info);
         if ( $may > 0 ) return true;
 
         return [
@@ -467,7 +467,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
         $param_elem = [
             'id' => $elem_id
             ];
-        $found = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_elem);
+        $found = (int)MELBIS()->SqlSelectValue($command, 0, $param_elem);
         if ( $found == 0 ) return EntityGone($mEntity, $elem_id);
 
         $allow = SYS\RightTable('topic', $mUserId, 'descr');
@@ -478,7 +478,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
                         ON at.id = ts.topic_id
                      WHERE ts.store_id = :ID
                    ";
-        $may = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_elem);
+        $may = (int)MELBIS()->SqlSelectValue($command, 0, $param_elem);
         if ( $may > 0 ) return true;
 
         return [
@@ -499,7 +499,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
         $param_elem = [
             'id' => $elem_id
             ];
-        $found = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_elem);
+        $found = (int)MELBIS()->SqlSelectValue($command, 0, $param_elem);
         if ( $found == 0 ) return EntityGone($mEntity, $elem_id);
 
         $allow = SYS\RightTable('topic', $mUserId, 'descr');
@@ -508,7 +508,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
                       FROM $allow
                      WHERE id = :ID
                    ";
-        $may = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_elem);
+        $may = (int)MELBIS()->SqlSelectValue($command, 0, $param_elem);
         if ( $may > 0 ) return true;
 
         return [
@@ -534,7 +534,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
             $param_value = [
                 'id' => $elem_id
                 ];
-            $info_id = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_value);
+            $info_id = (int)MELBIS()->SqlSelectValue($command, 0, $param_value);
             if ( $info_id == 0 ) return EntityGone($mEntity, $elem_id);
 
             $place = 'value';
@@ -549,7 +549,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
         $param_info = [
             'id' => $info_id
             ];
-        $may = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_info);
+        $may = (int)MELBIS()->SqlSelectValue($command, 0, $param_info);
         if ( $may > 0 ) return true;
 
         if ( $mEntity == 'info' )
@@ -558,7 +558,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
                           FROM {DBNICK}_info
                          WHERE id = :ID
                        ";
-            $found = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_info);
+            $found = (int)MELBIS()->SqlSelectValue($command, 0, $param_info);
             if ( $found == 0 ) return EntityGone($mEntity, $elem_id);
         }
 
@@ -578,7 +578,7 @@ function RightElem($mUserId, $mEntity, $mElemId)
     $param_elem = [
         'id' => $elem_id
         ];
-    $found = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_elem);
+    $found = (int)MELBIS()->SqlSelectValue($command, 0, $param_elem);
     if ( $found == 0 ) return EntityGone($mEntity, $elem_id);
 
     // Whoever saves the element in the program changes its files
@@ -618,7 +618,7 @@ function FileAll($mEntity, $mIds, $mUserId = 0)
               ORDER BY elem_id, pos
                ";
 
-    return MELBIS()->SqlSelect(__LINE__, $command);
+    return MELBIS()->SqlSelect($command);
 }
 
 
@@ -640,7 +640,7 @@ function FileOne($mEntity, $mId, $mUserId = 0)
         'id' => (int)$mId
         ];
 
-    return MELBIS()->SqlSelectFlat(__LINE__, $command, $param_file);
+    return MELBIS()->SqlSelectFlat($command, $param_file);
 }
 
 
@@ -662,8 +662,8 @@ function FileDrop($mEntity, $mId, $mDisk, $mUserId = 0)
     $param_file = [
         'id' => (int)$mId
         ];
-    MELBIS()->SqlQuery(__LINE__, $command, $param_file);
-    MELBIS()->SqlTableChange(__LINE__, '{DBNICK}_'.$table, true);
+    MELBIS()->SqlQuery($command, $param_file);
+    MELBIS()->SqlTableChange('{DBNICK}_'.$table, true);
 
     if ( $mDisk != '' && file_exists($mDisk) ) @unlink($mDisk);
 }
@@ -679,7 +679,7 @@ function Held($mUserId, $mEntity)
     // The workspace's tool holds it
     $table = Home($mEntity);
     $tables = ['{DBNICK}_'.$table];
-    $held = MELBIS()->SqlTableHeld(__LINE__, $tables, $mUserId);
+    $held = MELBIS()->SqlTableHeld($tables, $mUserId);
     if ( $held ) return true;
 
     return [
@@ -708,7 +708,7 @@ function Touched($mUserId, $mEntity, $mElemIds)
     $param_user = [
         'user_id' => $mUserId
         ];
-    MELBIS()->SqlQuery(__LINE__, $command, $param_user);
+    MELBIS()->SqlQuery($command, $param_user);
 }
 
 
@@ -727,7 +727,7 @@ function ProfileAll()
               ORDER BY pos
                ";
 
-    return MELBIS()->SqlSelect(__LINE__, $command);
+    return MELBIS()->SqlSelect($command);
 }
 
 
@@ -745,7 +745,7 @@ function ProfileOne($mName)
         'key_name' => $mName
         ];
 
-    return MELBIS()->SqlSelectFlat(__LINE__, $command, $param_one);
+    return MELBIS()->SqlSelectFlat($command, $param_one);
 }
 
 
@@ -887,7 +887,7 @@ function MaskMap()
                  WHERE kv.key_code = 'FILES_MASK'
               ORDER BY kv.pos, f.pos
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
 
     $masks = [];
     foreach ( $rows as $row )
@@ -1011,7 +1011,7 @@ function Make($mUserId, $mEntity, $mWas, $mProfile, $mShow, $mRealName = '')
 
     // A working row is one person's
     if ( isset(FRAME[$mEntity]) ) $fields['user_id'] = $mUserId;
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_'.$table, $fields);
+    MELBIS()->SqlInsert('{DBNICK}_'.$table, $fields);
 
     $message = 'Made ['.$real_name.'] - '.$paint['width'].'x'.$paint['height'].' by ['.$mProfile.']';
     $skipped = MakeSkip($mShow);
@@ -1049,7 +1049,7 @@ function FileAllowed($mUserId, $mEntity, $mIds)
                  WHERE id IN ( $list )
                        $mine
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
 
     $lost = array_diff($mIds, array_column($rows, 'id'));
     if ( count($lost) > 0 )

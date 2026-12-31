@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -39,7 +39,7 @@ function Main($mVars)
     $param = [
         'id' => $id
         ];            
-    $root = MELBIS()->SqlSelectFlat(__LINE__, $command, $param);    
+    $root = MELBIS()->SqlSelectFlat($command, $param);    
     if ( !isset($root['id']) ) return '';       
         
     // Menu

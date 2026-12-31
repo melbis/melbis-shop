@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -77,7 +77,7 @@ function Read($mTables, $mUserId = 0)
                       FROM {DBNICK}_$table
                      $where
                    ";
-        $tables[$table] = MELBIS()->SqlSelect(__LINE__, $command, $param_owner);
+        $tables[$table] = MELBIS()->SqlSelect($command, $param_owner);
     }
 
     return [
@@ -115,7 +115,7 @@ function Add($mUserId, $mTable, $mParam, $mUseGen = true)
     $lock = SYS\TablesLock($tables, $mUserId);
     if ( !$lock['result'] ) return $lock;
 
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_'.$mTable, $row);
+    MELBIS()->SqlInsert('{DBNICK}_'.$mTable, $row);
 
     // The base hands the id
     if ( !$mUseGen )
@@ -169,7 +169,7 @@ function AddBlock($mUserId, $mTable, $mKey, $mIds, $mParam, $mUseGen = true)
             if ( $ordered ) $row['pos'] = $row['id'];
         }
 
-        MELBIS()->SqlInsert(__LINE__, '{DBNICK}_'.$mTable, $row);
+        MELBIS()->SqlInsert('{DBNICK}_'.$mTable, $row);
         $made[] = ( $mUseGen ) ? $row['id'] : MELBIS()->SqlLastInsertId();
     }
 
@@ -223,7 +223,7 @@ function Update($mUserId, $mTable, $mIds, $mParam)
     {
         $row = $fields;
         $row['id'] = $id;
-        MELBIS()->SqlUpdate(__LINE__, '{DBNICK}_'.$mTable, $row, $key);
+        MELBIS()->SqlUpdate('{DBNICK}_'.$mTable, $row, $key);
     }
 
     Release($mUserId, $mTable);
@@ -275,7 +275,7 @@ function Remove($mUserId, $mTable, $mIds, $mParam = [])
                  WHERE id IN ( $list )
                        $mine
                ";
-    MELBIS()->SqlQuery(__LINE__, $command);
+    MELBIS()->SqlQuery($command);
     $gone = MELBIS()->SqlAffectedRows();
 
     Release($mUserId, $mTable);
@@ -497,7 +497,7 @@ function KeySetUpdate($mUserId, $mFamily, $mIds, $mParam)
     {
         $row = $fields;
         $row['id'] = $id;
-        MELBIS()->SqlUpdate(__LINE__, $table, $row, 'id');
+        MELBIS()->SqlUpdate($table, $row, 'id');
     }
 
     SYS\TablesUnlock($tables, $mUserId);
@@ -527,7 +527,7 @@ function KeySetRemove($mUserId, $mFamily, $mIds)
                   FROM $table
                  WHERE id IN ( $list )
                ";
-    MELBIS()->SqlQuery(__LINE__, $command);
+    MELBIS()->SqlQuery($command);
 
     SYS\TablesUnlock($tables, $mUserId);
 
@@ -752,7 +752,7 @@ function Hold($mUserId, $mTable)
     // A working table, under its hold
     if ( str_starts_with($mTable, 'u_') )
     {
-        $held = MELBIS()->SqlTableHeld(__LINE__, $tables, $mUserId);
+        $held = MELBIS()->SqlTableHeld($tables, $mUserId);
         if ( $held )
         {
             return [
@@ -800,7 +800,7 @@ function PosOwn($mTable, $mIds)
                  WHERE pos = 0
                    AND id IN ( $list )
                ";
-    MELBIS()->SqlQuery(__LINE__, $command);
+    MELBIS()->SqlQuery($command);
 }
 
 
@@ -842,7 +842,7 @@ function PosRead($mTable, $mScope, $mOrder = 'pos, id')
                        $where
               ORDER BY $mOrder
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command, $param_set);
+    $rows = MELBIS()->SqlSelect($command, $param_set);
 
     $order = [];
     foreach ( $rows as $row )
@@ -870,7 +870,7 @@ function TreeNodeAdd($mTable, $mParentId, $mFields, $mScope = [])
     $fields = $mFields;
     $fields['id'] = $id;
     $table = '{DBNICK}_'.$mTable;
-    MELBIS()->SqlUpdate(__LINE__, $table, $fields, 'id');
+    MELBIS()->SqlUpdate($table, $fields, 'id');
 
     return $id;
 }
@@ -909,7 +909,7 @@ function TreeBranch($mTable, $mId, $mScope = [])
                      SELECT id
                        FROM branch
                    ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command, $param_branch);
+    $rows = MELBIS()->SqlSelect($command, $param_branch);
 
     return array_map('intval', array_column($rows, 'id'));
 }

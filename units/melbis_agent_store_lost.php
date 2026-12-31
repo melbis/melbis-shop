@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -196,7 +196,7 @@ function CmdRemove($mUserId, $mParam)
                   FROM {DBNICK}_store
                  WHERE id IN ( $list )
                ";
-    MELBIS()->SqlQuery(__LINE__, $command);
+    MELBIS()->SqlQuery($command);
 
     SYS\TablesUnlock($tables, $mUserId);
 
@@ -232,7 +232,7 @@ function LostVerify($mIds)
                  WHERE s.id IN ( $list )
                    AND ts.id IS NULL
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
 
     $ids = array_column($rows, 'id');
     $lost = array_diff($mIds, $ids);

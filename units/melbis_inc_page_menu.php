@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov  
@@ -38,7 +38,7 @@ function Sub($mId)
     $param = [
         'id' => $mId
         ];
-    MELBIS()->SqlQuery(__LINE__, $command, $param);  
+    MELBIS()->SqlQuery($command, $param);  
 } 
 
 
@@ -66,7 +66,7 @@ function Menu($mId, $mLevel)
         'tindex' => $mId 
         ];                
 
-    return MELBIS()->SqlSelect(__LINE__, $command, $param);
+    return MELBIS()->SqlSelect($command, $param);
 } 
 
 

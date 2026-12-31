@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -80,7 +80,7 @@ function RightTable($mKind, $mUserId, $mPlace = '')
     }
 
     $command = "DROP TEMPORARY TABLE IF EXISTS $table";
-    MELBIS()->SqlQuery(__LINE__, $command);
+    MELBIS()->SqlQuery($command);
 
     $command = "CREATE TEMPORARY TABLE $table ENGINE = MEMORY
                      SELECT t.id
@@ -99,10 +99,10 @@ function RightTable($mKind, $mUserId, $mPlace = '')
         'see_all' => ( MELBIS()->SysOperRight($mUserId, $oper) ) ? 1 : 0,
         'user_id' => $mUserId
         ];
-    MELBIS()->SqlQuery(__LINE__, $command, $param_may);
+    MELBIS()->SqlQuery($command, $param_may);
 
     $command = "ALTER TABLE $table ADD PRIMARY KEY ( id )";
-    MELBIS()->SqlQuery(__LINE__, $command);
+    MELBIS()->SqlQuery($command);
 
     $made[$mUserId][$mKind][$mark] = 1;
 
@@ -124,7 +124,7 @@ function RightOne($mKind, $mUserId, $mPlace, $mId)
     $param_row = [
         'id' => $mId
         ];
-    $row = MELBIS()->SqlSelectFlat(__LINE__, $command, $param_row);
+    $row = MELBIS()->SqlSelectFlat($command, $param_row);
 
     return isset($row['id']);
 }
@@ -140,7 +140,7 @@ function RightOne($mKind, $mUserId, $mPlace, $mId)
 function TablesLock($mTables, $mUserId = 0)
 {
     // The person they serve
-    $taken = MELBIS()->SqlTableLock(__LINE__, $mTables, $mUserId);
+    $taken = MELBIS()->SqlTableLock($mTables, $mUserId);
     if ( $taken )
     {
         return [
@@ -167,8 +167,8 @@ function TablesLock($mTables, $mUserId = 0)
  **/
 function TablesUnlock($mTables, $mUserId = 0)
 {
-    MELBIS()->SqlTableChange(__LINE__, $mTables, false);
-    MELBIS()->SqlTableUnlock(__LINE__, $mTables, $mUserId);
+    MELBIS()->SqlTableChange($mTables, false);
+    MELBIS()->SqlTableUnlock($mTables, $mUserId);
 }
 
 
@@ -348,7 +348,7 @@ function TreePath($mTable, $mId)
     $command = "SELECT id, name, tindex
                   FROM {DBNICK}_$mTable
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
 
     $tree = [];
     foreach ( $rows as $row )
@@ -388,7 +388,7 @@ function TreePathFind($mTable, $mField, $mValue)
     $param_find = [
         'value' => $mValue
         ];
-    $id = (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $param_find);
+    $id = (int)MELBIS()->SqlSelectValue($command, 0, $param_find);
     if ( $id == 0 ) return '';
 
     return TreePath($mTable, $id);

@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -134,7 +134,7 @@ function TotalCount($mFrom, $mParam = [], $mColumn = '')
                        $mFrom
                ";
 
-    return (int)MELBIS()->SqlSelectValue(__LINE__, $command, 0, $mParam);
+    return (int)MELBIS()->SqlSelectValue($command, 0, $mParam);
 }
 
 
@@ -150,12 +150,12 @@ function PullCreate($mSelect, $mParam = [])
     $table = '{DBNICK}_tmp_pull';
 
     $command = "DROP TEMPORARY TABLE IF EXISTS $table";
-    MELBIS()->SqlQuery(__LINE__, $command);
+    MELBIS()->SqlQuery($command);
 
     $command = "CREATE TEMPORARY TABLE $table ENGINE = MEMORY
                 $mSelect
                ";
-    MELBIS()->SqlQuery(__LINE__, $command, $mParam);
+    MELBIS()->SqlQuery($command, $mParam);
 
     return $table;
 }
@@ -227,7 +227,7 @@ function PullFull($mSchema, $mTable)
                         ON x.$key = $place
                   ORDER BY p.id, x.id
                    ";
-        $said[$table] = MELBIS()->SqlSelect(__LINE__, $command);
+        $said[$table] = MELBIS()->SqlSelect($command);
     }
 
     return $said;
@@ -246,7 +246,7 @@ function PullIds($mSchema, $mTable)
                   FROM $mTable
               ORDER BY id
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
 
     $said = [
         $root => $rows

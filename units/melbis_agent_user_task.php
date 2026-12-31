@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -52,7 +52,7 @@ function CmdList($mUserId, $mParam)
     $param_task = [
         'me' => $mUserId
         ];
-    $tasks = MELBIS()->SqlSelect(__LINE__, $command, $param_task);
+    $tasks = MELBIS()->SqlSelect($command, $param_task);
 
     // Counted against this person
     $held = 0;
@@ -98,7 +98,7 @@ function CmdListClosed($mUserId, $mParam)
         'who' => $mParam['user_id'],
         'me'  => $mUserId
         ];
-    $tasks = MELBIS()->SqlSelect(__LINE__, $command, $param_task);
+    $tasks = MELBIS()->SqlSelect($command, $param_task);
 
     return [
         'result'  => true,
@@ -124,7 +124,7 @@ function CmdAdd($mUserId, $mParam, $mAgentId = null, $mPrincId = null)
     $row['user_id'] = $mPrincId ?? $mUserId;
     $row['state_key'] = 'kNew';
     if ( !isset($row['begin_time']) ) $row['begin_time'] = $now;
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_user_task', $row);
+    MELBIS()->SqlInsert('{DBNICK}_user_task', $row);
     $task_id = MELBIS()->SqlLastInsertId();
 
     // The first note of feed is signed by whoever wrote it
@@ -136,7 +136,7 @@ function CmdAdd($mUserId, $mParam, $mAgentId = null, $mPrincId = null)
         'content'   => $mParam['content'] ?? '',
         'date_time' => $now
         ];
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_user_task_note', $note);
+    MELBIS()->SqlInsert('{DBNICK}_user_task_note', $note);
 
     return [
         'result'  => true,
@@ -279,7 +279,7 @@ function CmdNoteList($mUserId, $mParam)
                  WHERE task_id IN ( $list )
               ORDER BY task_id, id
                ";
-    $notes = MELBIS()->SqlSelect(__LINE__, $command);
+    $notes = MELBIS()->SqlSelect($command);
 
     return [
         'result'  => true,
@@ -332,7 +332,7 @@ function TaskAllowed($mUserId, $mIds)
     $param_task = [
         'me' => $mUserId
         ];
-    $rows = MELBIS()->SqlSelect(__LINE__, $command, $param_task);
+    $rows = MELBIS()->SqlSelect($command, $param_task);
 
     $found = array_column($rows, 'id');
     $lost = array_diff($mIds, $found);
@@ -389,7 +389,7 @@ function TaskWrite($mUserId, $mTask, $mMoved, $mContent)
     {
         $row = $mMoved;
         $row['id'] = $mTask['id'];
-        MELBIS()->SqlUpdate(__LINE__, '{DBNICK}_user_task', $row, 'id');
+        MELBIS()->SqlUpdate('{DBNICK}_user_task', $row, 'id');
     }
 
     $note = [
@@ -400,7 +400,7 @@ function TaskWrite($mUserId, $mTask, $mMoved, $mContent)
         'content'   => $mContent,
         'date_time' => MELBIS()->DateTime()
         ];
-    MELBIS()->SqlInsert(__LINE__, '{DBNICK}_user_task_note', $note);
+    MELBIS()->SqlInsert('{DBNICK}_user_task_note', $note);
     $note_id = MELBIS()->SqlLastInsertId();
 
     // Where the task stands now

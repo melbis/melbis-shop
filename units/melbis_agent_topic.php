@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -273,7 +273,7 @@ function TopicAllowed($mUserId, $mIds)
                     ON at.id = t.id
                  WHERE t.id IN ( $list )
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
 
     $ids = array_column($rows, 'id');
     $lost = array_diff($mIds, $ids);

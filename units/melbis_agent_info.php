@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -151,7 +151,7 @@ function CmdValueList($mUserId, $mParam)
                  WHERE $filter
               ORDER BY info_id, pos
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
 
     return [
         'result'  => true,
@@ -305,7 +305,7 @@ function InfoAllowed($mUserId, $mIds, $mPlace)
                     ON ai.id = i.id
                  WHERE i.id IN ( $list )
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
 
     $ids = array_column($rows, 'id');
     $lost = array_diff($mIds, $ids);
@@ -341,7 +341,7 @@ function ValueAllowed($mUserId, $mIds)
                     ON ai.id = iv.info_id
                  WHERE iv.id IN ( $list )
                ";
-    $rows = MELBIS()->SqlSelect(__LINE__, $command);
+    $rows = MELBIS()->SqlSelect($command);
 
     $ids = array_column($rows, 'id');
     $lost = array_diff($mIds, $ids);

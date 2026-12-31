@@ -1,6 +1,6 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.560 @ 2026-12-30
+ * @version 6.5.1.561 @ 2026-12-31
  * @copyright 2002-2026 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
@@ -88,7 +88,7 @@ function GetCataloge($mUserId, $mVars)
               GROUP BY t.id    
               ORDER BY $sort
                 ";  
-    $data = MELBIS()->SqlSelectLimit(__LINE__, $command, $offset, $limit);
+    $data = MELBIS()->SqlSelectLimit($command, $offset, $limit);
     
     return json_encode($data);                            
 } 
@@ -138,7 +138,7 @@ function GetGoods($mUserId, $mVars)
         'key_int'   => (int) $search,
         'key_like'  => '%'.$search.'%'  
         ];                  
-    $data = MELBIS()->SqlSelectLimit(__LINE__, $command, $offset, $limit, $param);
+    $data = MELBIS()->SqlSelectLimit($command, $offset, $limit, $param);
     
 
     // Calc                   
