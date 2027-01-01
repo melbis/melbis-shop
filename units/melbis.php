@@ -1,7 +1,7 @@
 <?php
 /***************************************************************************************************
- * @version 6.5.1.562 @ 2026-12-31
- * @copyright 2002-2026 Melbis
+ * @version 6.5.1.563 @ 2027-01-01
+ * @copyright 2002-2027 Melbis
  * @link https://melbis.com
  * @author Dmytro Kasianov
  **************************************************************************************************/
@@ -193,6 +193,9 @@ function MELBIS_halt($mType, $mFile, $mError, $mInfo = '')
             header('HTTP/1.1 '.$error_header);              
             header('Content-Type: text/html; charset=utf-8');
         }
+
+        // Custom halt notice
+        MELBIS_halt_custom($mType, $mFile, $mError, $mInfo);
     }   
 
     // Details for debugger only
@@ -249,6 +252,19 @@ function MELBIS_halt($mType, $mFile, $mError, $mInfo = '')
 
     // Now stop all scripts 
     exit;
+}
+
+/** 
+ * Function MELBIS_halt_custom
+ * Own notice about the error: messenger, mail, event
+ **/    
+function MELBIS_halt_custom($mType, $mFile, $mError, $mInfo = '') 
+{
+    // Own failure comes back here
+    static $calls = 0;
+    if ( ++$calls > 1 ) return;
+
+    // Own notice here
 }
 
 
